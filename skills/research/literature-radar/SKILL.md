@@ -10,7 +10,7 @@ prerequisites:
 metadata:
   hermes:
     tags: [research, literature, biorxiv, openalex, notion, drug-discovery, triage]
-    related_skills: [notion]
+    related_skills: [notion, literature-radar-triage, literature-radar-notion-sync, literature-radar-recovery, literature-radar-repo-packaging, atlas-biology-scanner-verification]
 ---
 
 # Literature Radar

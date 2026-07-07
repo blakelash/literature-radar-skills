@@ -1,0 +1,159 @@
+---
+name: literature-radar-triage
+description: "Use when scoring Literature Radar candidates against the user's CCN3-style lens: novel biology, clear modality, undeveloped therapeutic angle, and causal evidence."
+version: 1.0.0
+author: Hermes Agent
+license: MIT
+platforms: [linux, macos]
+metadata:
+  hermes:
+    tags: [research, literature, triage, drug-discovery, scoring]
+    related_skills: [literature-radar, literature-radar-notion-sync]
+---
+
+# Literature Radar Triage
+
+## Overview
+
+This skill covers the judgment step of Literature Radar: deciding which candidates survive Stage 2 and why.
+
+The user's bar is not "good paper". The bar is:
+
+**newly discovered biology with a clear, not-yet-developed therapeutic angle.**
+
+That means the skill should push hard against crowded targets, descriptive correlation, and methods-heavy papers even when they are technically strong.
+
+## When to Use
+
+Use this skill when you need to:
+
+- score `candidates.json` into Tier 1 / Tier 2 / reject
+- explain why a paper is or is not CCN3-like
+- produce structured fields for `scored.json`
+- calibrate scoring language so the output is consistent day to day
+
+Do **not** use this skill for:
+
+- broad domain reviews
+- bibliographic cleanup only
+- Notion schema work
+- verification of already-entered table rows
+
+## Four-question filter
+
+For every candidate, answer these in order:
+
+1. **Novel biology?**
+   New factor, mechanism, receptor-ligand axis, circuit, or vulnerability?
+2. **Tractable intervention handle?**
+   Secreted factor, receptor, enzyme, antibody path, degrader path, peptide, gene/RNA, or another credible modality?
+3. **Undeveloped therapeutic angle?**
+   Clear indication, but not already a crowded therapeutic stampede?
+4. **Causal evidence?**
+   In-vivo or intervention-grade evidence rather than descriptive association?
+
+If the answer to 1 or 2 is weak, the paper usually dies.
+If 1–2 are strong but 3 is weak, that is often Tier 2.
+If 4 is weak, be skeptical of any Tier 1 claim.
+
+## Tier definitions
+
+### Tier 1 — strong axis
+Use only when all of the following are true:
+
+- biology is genuinely fresh
+- therapeutic mapping is obvious
+- intervention handle is clear
+- evidence is causal enough to justify follow-up
+- the axis is not already a mature or crowded program
+
+Set `follow_up: true`.
+
+### Tier 2 — druggable
+Use when there is real actionability, but one of the following prevents Tier 1:
+
+- target/pathway is partly crowded
+- novelty is mechanistically meaningful but not truly virgin territory
+- evidence is promising but not yet decisive enough
+- modality story is plausible rather than de-risked
+
+### Reject
+Reject when the paper is mainly:
+
+- correlational
+- descriptive omics
+- methods / AI benchmark
+- review / perspective / case report
+- crowded target with no new angle
+- biologically interesting but not intervention-ready
+
+## Output schema
+
+Each retained item should include:
+
+- `tier`
+- `llm_score` (0–10)
+- `target`
+- `indication`
+- `modality`
+- `archetype`
+- `why`
+- `follow_up`
+
+Recommended modality labels:
+
+- `secreted/hormone`
+- `GPCR/receptor`
+- `small molecule`
+- `degrader`
+- `antibody/biologic`
+- `gene/RNA`
+- `peptide`
+- `other`
+- `unknown`
+
+## Scoring heuristics
+
+### Positive signals
+
+- secreted factor or extracellular checkpoint with disease leverage
+- new ligand-receptor or intercellular signaling axis
+- clean genetic or dosing perturbation with phenotype rescue
+- clear disease map to a tractable handle
+- underexploited biology with an obvious next experiment or modality
+
+### Negative signals
+
+- target already in many drug programs
+- biomarker-only story with no perturbation
+- high excitement but low mechanism
+- strong structural chemistry on an old node without a new disease angle
+- compelling basic science with no therapeutic foothold
+
+## Writing style for `why`
+
+Keep `why` to 1–2 sharp sentences.
+
+Good `why` language does two things:
+
+1. names the strongest reason the paper survived
+2. names the exact reason it failed to rank higher
+
+## Common Pitfalls
+
+1. **Calling crowded-target chemistry Tier 1.**
+   Great medicinal chemistry is often Tier 2.
+2. **Letting journal prestige substitute for novelty.**
+   Nature/Science/Cell can still be rejects.
+3. **Overreading descriptive human data.**
+   If the perturbation story is absent, be skeptical.
+4. **Confusing translational usefulness with undeveloped biology.**
+   These are not the same thing.
+
+## Verification Checklist
+
+- [ ] Every retained paper passed the four-question filter
+- [ ] Tier 1 was used sparingly and only for truly strong axes
+- [ ] Tier 2 papers have a concrete intervention handle
+- [ ] Rejected papers were not kept just because they were high-profile
+- [ ] `why` states both the strongest positive and the limiting caveat

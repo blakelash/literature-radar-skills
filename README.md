@@ -4,11 +4,18 @@ Portable Hermes skill repo for the **Literature Radar** workflow: daily paper di
 
 ## What is in this repo
 
-- `skills/research/literature-radar/SKILL.md` — main operating skill for the radar
-- `skills/research/literature-radar/references/` — supporting references for Notion feedback queries, rerun recovery, and triage examples
-- `docs/notion-context.md` — stable Notion workspace/database context for this workflow
-- `templates/.env.example` — environment variable template
-- `scripts/install_local.sh` — copies the skill into `~/.hermes/skills/research/literature-radar`
+A full Literature Radar skill suite:
+
+- `skills/research/literature-radar/` — umbrella/orchestration skill
+- `skills/research/literature-radar-triage/` — Stage 2 scoring and CCN3-style judgment
+- `skills/research/literature-radar-notion-sync/` — Notion feedback + push rules
+- `skills/research/literature-radar-recovery/` — rerun/state recovery workflow
+- `skills/research/literature-radar-repo-packaging/` — safe repo packaging rules
+- `skills/research/atlas-biology-scanner-verification/` — verify ATLAS scanner rows in Notion
+- `skills/research/literature-radar/references/` — supporting references
+- `docs/notion-context.md` — stable workspace/database context
+- `templates/.env.example` and `templates/verification-notes-template.md` — safe templates
+- `scripts/install_local.sh` — installs the full research skill suite into `~/.hermes/skills/research/`
 
 ## Embedded Notion context
 
@@ -32,7 +39,7 @@ Or manually:
 
 ```bash
 mkdir -p ~/.hermes/skills/research
-cp -R skills/research/literature-radar ~/.hermes/skills/research/
+cp -R skills/research/* ~/.hermes/skills/research/
 ```
 
 ## Expected env
