@@ -1,6 +1,6 @@
 ---
 name: literature-radar
-description: "Use when running or adapting a literature-radar workflow: fresh-paper discovery, therapeutic-angle triage, optional Notion sync, and feedback-aware calibration."
+description: "Use when running or adapting a literature-radar workflow: fresh-paper discovery from preprints, indexed sources, and major-journal RSS feeds; therapeutic-angle triage; optional Notion sync; and feedback-aware calibration."
 version: 1.1.0
 author: Hermes Agent
 license: MIT
@@ -27,7 +27,7 @@ This skill is for running, maintaining, or porting that workflow. It encodes the
 
 Use this skill when you need to:
 
-- scan fresh bioRxiv / medRxiv / journal papers for rare high-value therapeutic biology
+- scan fresh bioRxiv / medRxiv / indexed journals / major-journal RSS feeds for rare high-value therapeutic biology
 - triage candidate papers into Tier 1 / Tier 2 / reject
 - push retained papers into a Literature Radar Notion database
 - calibrate triage using user feedback stored in Notion (`Verdict`, `My Comments`)
@@ -86,11 +86,12 @@ Typical behavior:
 
 - pull ~24–48h of new papers from bioRxiv + medRxiv
 - pull journal-sourced candidates from OpenAlex / flagship / translational venues
+- pull direct RSS entries from major journals when titles/abstracts are available even without open full text
 - dedupe against `seen.json`
 - score for recall using novelty / druggability / therapeutic / in-vivo cues
 - write `candidates.json`
 
-The prefilter should be tuned for **recall**, not final precision.
+The prefilter should be tuned for **recall**, not final precision. RSS should be treated as an extra Stage-1 source, not a replacement for preprints or indexed APIs.
 
 ### Stage 2 — agent triage
 Read `candidates.json` and score each candidate with structured fields:
@@ -134,6 +135,9 @@ Recommended verification fields:
 - `Verified`
 - `Verified On`
 - `Verification Notes`
+
+### RSS starter
+For a workshop-friendly implementation, keep a feed template plus a simple fetcher in source control. This repo includes `templates/journal_feeds.json`, `scripts/fetch_journal_rss.py`, and `references/journal-rss.md`.
 
 ### Fallback artifacts
 Always produce fallback artifacts even if Notion is unavailable:
@@ -210,6 +214,19 @@ Safe recovery pattern:
 4. inspect and copy the recovered `candidates.json` / final `scored.json` back only when satisfied
 
 See `references/rerun-recovery.md`.
+
+## Direct-journal RSS notes
+Major-journal RSS feeds are valuable because they can surface titles, DOIs, publication dates, and often abstract-like summaries even when the article itself is not fully open access.
+
+Best practice:
+
+- use RSS as a supplementary source
+- normalize RSS items into the same candidate shape as other Stage-1 inputs
+- dedupe by DOI first, then URL/title
+- prefer online-now / in-press / AOP feeds where available if you want the earliest signal
+- tolerate best-effort metadata enrichment failures rather than failing the whole run
+
+See `references/journal-rss.md`. 
 
 ## Journal-day heuristic
 Nature's main issue tends to matter most on Wednesdays; Science on Thursdays.

@@ -1,6 +1,6 @@
 # Literature Radar Skills
 
-Portable Hermes skill repo for building a **personal literature-radar agent**: discover fresh papers, triage for therapeutic relevance, sync to Notion if desired, and verify/refine the table over time.
+Portable Hermes skill repo for building a **personal literature-radar agent**: discover fresh papers from preprints, indexed journals, and major-journal RSS feeds; triage for therapeutic relevance; sync to Notion if desired; and verify/refine the table over time.
 
 ## What is in this repo
 
@@ -14,7 +14,10 @@ A workshop-friendly Literature Radar skill suite:
 - `skills/research/literature-radar-verification/` — verify rows already written into the radar table
 - `skills/research/literature-radar/references/` — supporting references
 - `docs/notion-context.md` — generic Notion setup + schema guidance
+- `docs/journal-rss.md` — how to use RSS feeds from major journals as a Stage-1 source
+- `templates/journal_feeds.json` — editable starter pack of major-journal RSS feeds
 - `templates/verification-notes-template.md` — verification-note template
+- `scripts/fetch_journal_rss.py` — stdlib-only RSS fetcher with best-effort abstract enrichment
 - `scripts/install_local.sh` — installs the full research skill suite into `~/.hermes/skills/research/`
 
 ## Design goal

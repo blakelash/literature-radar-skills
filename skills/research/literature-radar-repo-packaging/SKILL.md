@@ -43,6 +43,7 @@ Include generic, non-secret setup material:
 - the schema-on-data-source rule
 - install instructions
 - example env placeholders
+- starter feed templates and generic RSS-ingestion scripts
 
 ## Never commit
 
@@ -65,6 +66,7 @@ templates/
 scripts/
 .gitignore
 README.md
+# e.g. templates/journal_feeds.json + scripts/fetch_journal_rss.py
 ```
 
 ## Installation check

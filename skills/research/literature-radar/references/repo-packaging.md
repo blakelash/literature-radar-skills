@@ -10,6 +10,7 @@ Include generic, non-secret setup material that another user can actually reuse:
 - Notion API version note: `2025-09-03`
 - schema rule: patch the schema on the **data source**, not only at database creation
 - install instructions and placeholder env examples
+- starter feed templates and generic RSS-ingestion scripts
 
 ## What must never be committed
 
@@ -25,6 +26,8 @@ Include generic, non-secret setup material that another user can actually reuse:
 - sibling skills for triage, Notion sync, recovery, and verification
 - `docs/notion-context.md`
 - `templates/.env.example`
+- `templates/journal_feeds.json`
+- `scripts/fetch_journal_rss.py`
 - `scripts/install_local.sh`
 - `.gitignore` covering env files, logs, and state outputs
 
