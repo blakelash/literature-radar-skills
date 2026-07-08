@@ -1,7 +1,7 @@
 ---
-name: atlas-biology-scanner-verification
-description: "Use when verifying entries in the ATLAS biology scanner / Therapeutic Biology Diary: DOI/title/content checks, Notion verification fields, and every-other-day cron-friendly review."
-version: 1.0.0
+name: literature-radar-verification
+description: "Use when verifying rows already written into a Literature Radar table: DOI/title/content checks, verification fields, and cron-friendly review loops."
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -10,14 +10,14 @@ prerequisites:
 metadata:
   hermes:
     tags: [research, verification, notion, doi, cron]
-    related_skills: [literature-radar-notion-sync, notion]
+    related_skills: [literature-radar-notion-sync, literature-radar, notion]
 ---
 
-# ATLAS Biology Scanner Verification
+# Literature Radar Verification
 
 ## Overview
 
-This skill verifies rows already written into the ATLAS biology scanner table (Therapeutic Biology Diary) for structural accuracy and content faithfulness.
+This skill verifies rows already written into a Literature Radar table for structural accuracy and content faithfulness.
 
 It is a verification skill, not a discovery skill. The job is to check whether an existing row matches the source paper closely enough to trust.
 
@@ -25,7 +25,7 @@ It is a verification skill, not a discovery skill. The job is to check whether a
 
 Use this skill when you need to:
 
-- review new ATLAS scanner rows every other day
+- review newly added radar rows on a second pass
 - resolve DOI metadata and compare title/journal/date
 - inspect whether the summary or therapeutic framing overreaches the source paper
 - mark rows as verified and note what had to be corrected
@@ -37,14 +37,7 @@ Do **not** use this skill for:
 - deciding Tier 1 vs Tier 2 for Literature Radar
 - packaging a repo
 
-## Known table context
-
-Previously identified Notion object:
-
-- table: **Therapeutic Biology Diary** under **ATLAS Agent**
-- data source id: `36a9cc47-9021-81bd-bf3d-000b986c473d`
-
-Expected verification fields:
+## Recommended verification fields
 
 - `Verified` — checkbox
 - `Verified On` — date
@@ -70,7 +63,7 @@ Typical findings include:
 - wrong publication date
 - wrong journal / venue
 - content overgeneralization beyond the paper
-- domain mismatch (for example, plant immunity framed like human therapeutic biology)
+- domain mismatch or overstated therapeutic relevance
 - summary certainty stronger than the evidence supports
 
 ## Write-back discipline
@@ -85,7 +78,7 @@ If source metadata is incomplete, say so explicitly instead of pretending conten
 
 ## Cron posture
 
-An every-other-day cron should:
+A verification cron should:
 
 - pull unverified or recently added rows
 - verify a manageable batch
@@ -97,13 +90,13 @@ If the environment is flaky, pause the cron rather than allowing repeated silent
 
 ## Common Pitfalls
 
-1. **Treating row existence as proof of correctness.**
+1. **Treating row existence as proof of correctness.**  
    Verification is independent of ingestion.
-2. **Overwriting with confidence when source metadata is missing.**
+2. **Overwriting with confidence when source metadata is missing.**  
    Mark uncertainty honestly.
-3. **Ignoring organism/domain mismatch.**
-   This can create fake therapeutic relevance.
-4. **Leaving a flaky cron active.**
+3. **Ignoring domain mismatch or overreach.**  
+   This can create fake actionability.
+4. **Leaving a flaky cron active.**  
    A paused job is better than silent bad writes.
 
 ## Verification Checklist

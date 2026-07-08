@@ -1,10 +1,46 @@
-# Notion Context for Literature Radar
+# Notion Setup for Literature Radar
 
-## Stable workspace references
+## Goal
 
-- **Hermes Workspace page ID:** `38a9cc47-9021-80f0-9e65-e718a2fd3d4a`
-- **Literature Radar database URL:** <https://app.notion.com/p/db3a26ceb86b467b8fe8c796a37902f8>
-- **Notebook note:** the user has Notion set up already; this workflow is intended to sync into that existing workspace.
+Use this document as the portable Notion setup guide for your own Literature Radar workspace.
+It intentionally avoids hard-coding one person's workspace IDs or database URLs.
+
+## Recommended database columns
+
+### Core ingestion fields
+
+- `Title` — title property
+- `DOI` — rich text or URL
+- `URL` — URL
+- `Source` — select or rich text
+- `Journal` — select or rich text
+- `Published` — date
+- `Tier` — select
+- `Score` — number
+- `Target` — rich text
+- `Indication` — rich text
+- `Modality` — select
+- `Why` — rich text
+
+### User feedback fields
+
+- `Verdict` — select (`Yes`, `Maybe`, `No`)
+- `My Comments` — rich text
+- `Follow-up` — checkbox
+
+### Verification fields
+
+These are worth carrying over from stricter diary/verification workflows:
+
+- `Verified` — checkbox
+- `Verified On` — date
+- `Verification Notes` — rich text
+
+## Why keep the verification fields?
+
+They let you separate **ingestion** from **trust**.
+A row can exist in the database before it has been checked carefully against the paper.
+That is useful if you want a second pass to confirm DOI/title/journal/date accuracy or catch summary overreach.
 
 ## Important API notes
 
@@ -34,4 +70,4 @@ echo ${NOTION_API_KEY:+present}
 
 ## Safety rule
 
-Do **not** commit the real Notion token into this repository.
+Do **not** commit the real Notion token, live workspace IDs, or user-specific database URLs into this repository.

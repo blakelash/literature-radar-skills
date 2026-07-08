@@ -1,7 +1,7 @@
 ---
 name: literature-radar
-description: "Use when running or maintaining the Literature Radar workflow: daily scrape + CCN3-style therapeutic-angle triage of new biology papers, with Notion sync and feedback-aware calibration."
-version: 1.0.0
+description: "Use when running or adapting a literature-radar workflow: fresh-paper discovery, therapeutic-angle triage, optional Notion sync, and feedback-aware calibration."
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -10,19 +10,16 @@ prerequisites:
 metadata:
   hermes:
     tags: [research, literature, biorxiv, openalex, notion, drug-discovery, triage]
-    related_skills: [notion, literature-radar-triage, literature-radar-notion-sync, literature-radar-recovery, literature-radar-repo-packaging, atlas-biology-scanner-verification]
+    related_skills: [notion, literature-radar-triage, literature-radar-notion-sync, literature-radar-recovery, literature-radar-repo-packaging, literature-radar-verification]
 ---
 
 # Literature Radar
 
 ## Overview
 
-Literature Radar is a high-signal paper scouting workflow for one specific lens:
+Literature Radar is a high-signal paper scouting workflow for a selective lens:
 
-**newly discovered biology with a clear, not-yet-developed therapeutic angle.**
-
-The archetype is the CCN3 osteogenic-hormone paper (Nature 2024, `s41586-024-07634-3`):
-new endocrine factor or ligand-receptor axis → obvious indication → therapeutically underdeveloped handle.
+**new biology with a plausible therapeutic angle and enough evidence to be actionable.**
 
 This skill is for running, maintaining, or porting that workflow. It encodes the judging rubric, output format, Notion integration expectations, and failure modes that matter in practice.
 
@@ -32,8 +29,9 @@ Use this skill when you need to:
 
 - scan fresh bioRxiv / medRxiv / journal papers for rare high-value therapeutic biology
 - triage candidate papers into Tier 1 / Tier 2 / reject
-- push retained papers into the Literature Radar Notion database
+- push retained papers into a Literature Radar Notion database
 - calibrate triage using user feedback stored in Notion (`Verdict`, `My Comments`)
+- verify or correct rows after ingestion
 - recover from rerun/state issues without corrupting the daily shortlist
 
 Do **not** use this skill for:
@@ -47,29 +45,30 @@ Do **not** use this skill for:
 
 Every candidate should be judged against four questions:
 
-1. **Novel biology?**
+1. **Novel biology?**  
    Is this genuinely a new mechanism, factor, circuit, ligand-receptor axis, or vulnerability?
-2. **Clear druggable node + modality?**
-   Is there an obvious intervention handle: secreted factor, receptor, enzyme, degrader path, antibody, peptide, gene/RNA, etc.?
-3. **Untapped therapeutic axis?**
-   Is there a clear indication and is the axis still relatively undeveloped rather than already crowded?
-4. **Causal evidence?**
+2. **Clear druggable node + modality?**  
+   Is there an obvious intervention handle: secreted factor, receptor, enzyme, degrader path, antibody, peptide, gene/RNA, and so on?
+3. **Meaningful therapeutic angle?**  
+   Is there a plausible indication and enough tractability to matter beyond pure basic science?
+4. **Causal evidence?**  
    Is there in-vivo or gain/loss/rescue evidence, not just association or profiling?
 
 ## Tiering rubric
 
-### Tier 1 — strong axis
-Novel mechanism + clear modality + genuinely underdeveloped therapeutic opportunity.
+### Tier 1 — strong opportunity
+Novel or underexploited biology + clear modality + credible therapeutic mapping + causal evidence.
 
 - `follow_up = true`
 - These are the rare hits worth explicit highlighting.
 
-### Tier 2 — druggable
-Real druggable or translationally useful result, but either:
+### Tier 2 — promising but limited
+Real translational or druggability signal, but one or more of the following is weaker:
 
-- the target/axis is partly crowded,
-- the biology is less de novo,
-- or the intervention story is strong but not yet CCN3-level novel.
+- novelty
+- tractability
+- evidence depth
+- therapeutic differentiation
 
 ### Reject / drop
 Reject papers that are primarily:
@@ -86,7 +85,7 @@ Reject papers that are primarily:
 Typical behavior:
 
 - pull ~24–48h of new papers from bioRxiv + medRxiv
-- pull journal-sourced candidates from OpenAlex / CNS / translational venues
+- pull journal-sourced candidates from OpenAlex / flagship / translational venues
 - dedupe against `seen.json`
 - score for recall using novelty / druggability / therapeutic / in-vivo cues
 - write `candidates.json`
@@ -122,16 +121,19 @@ Suggested modality values:
 ## Output expectations
 
 ### Notion
-The workflow writes to the user's Literature Radar database in Notion.
+The workflow may write to a user-created Literature Radar database in Notion.
 
-Stable reference URL:
-<https://app.notion.com/p/db3a26ceb86b467b8fe8c796a37902f8>
-
-Expected user-feedback fields:
+Recommended feedback fields:
 
 - `Verdict` — Yes / Maybe / No
 - `My Comments` — free-text feedback
 - `Follow-up` — user tick box for targets worth deeper pursuit
+
+Recommended verification fields:
+
+- `Verified`
+- `Verified On`
+- `Verification Notes`
 
 ### Fallback artifacts
 Always produce fallback artifacts even if Notion is unavailable:
@@ -171,6 +173,15 @@ Before daily scoring, if Notion is available and the state cache includes the da
 
 Zero feedback rows is **not** an error.
 
+### 4. Post-ingestion verification
+If your workflow includes human or cron review, keep a second-pass verification loop using:
+
+- `Verified`
+- `Verified On`
+- `Verification Notes`
+
+That gives you a clean way to distinguish tentative ingestion from trusted rows.
+
 ## State and recovery
 
 Typical state dir:
@@ -206,25 +217,26 @@ On those days, give extra weight to strong journal-sourced flagship papers from 
 
 ## Common Pitfalls
 
-1. **Confusing novelty with usefulness.**
-   A paper can be therapeutically relevant without being a Tier 1 undeveloped axis.
-2. **Overvaluing crowded targets.**
+1. **Confusing novelty with usefulness.**  
+   A paper can be therapeutically relevant without being a Tier 1 opportunity.
+2. **Overvaluing crowded targets.**  
    Strong chemistry on a known target is often Tier 2, not Tier 1.
-3. **Failing hard when Notion is down.**
+3. **Failing hard when Notion is down.**  
    The workflow should still produce the digest and push summary.
-4. **Treating `OpenAlex` as the source label.**
+4. **Treating `OpenAlex` as the source label.**  
    Prefer the publishing venue/journal name when present.
-5. **Corrupting state with same-day reruns.**
+5. **Corrupting state with same-day reruns.**  
    Use a temp state dir when recovering or debugging.
-6. **Ignoring user feedback in Notion.**
-   Verdict/comments are the calibration loop; use them.
+6. **Ignoring user feedback and verification state.**  
+   Verdict/comments/verification are the calibration loop; use them.
 
 ## Verification Checklist
 
-- [ ] Candidate selection reflects the CCN3-style novelty + undeveloped-therapeutic-angle lens
-- [ ] Tier 1 retained only for truly strong axes
+- [ ] Candidate selection reflects a clear therapeutic-angle lens
+- [ ] Tier 1 retained only for truly strong opportunities
 - [ ] Tier 2 includes real translational/druggable value without overstating novelty
 - [ ] `scored.json` includes the expected structured fields
 - [ ] Notion feedback rows were queried when available, or skipped gracefully when unavailable
+- [ ] Verification columns are present if the user wants a trusted-row workflow
 - [ ] Fallback digest artifacts were produced even if Notion sync failed
 - [ ] Reruns avoided mutating production `seen.json` during debugging

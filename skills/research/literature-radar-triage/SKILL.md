@@ -1,14 +1,14 @@
 ---
 name: literature-radar-triage
-description: "Use when scoring Literature Radar candidates against the user's CCN3-style lens: novel biology, clear modality, undeveloped therapeutic angle, and causal evidence."
-version: 1.0.0
+description: "Use when scoring Literature Radar candidates for novelty, tractability, therapeutic relevance, and causal evidence."
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
     tags: [research, literature, triage, drug-discovery, scoring]
-    related_skills: [literature-radar, literature-radar-notion-sync]
+    related_skills: [literature-radar, literature-radar-notion-sync, literature-radar-verification]
 ---
 
 # Literature Radar Triage
@@ -17,9 +17,9 @@ metadata:
 
 This skill covers the judgment step of Literature Radar: deciding which candidates survive Stage 2 and why.
 
-The user's bar is not "good paper". The bar is:
+The bar is not merely "good paper." The bar is:
 
-**newly discovered biology with a clear, not-yet-developed therapeutic angle.**
+**new or underexploited biology with a plausible therapeutic angle.**
 
 That means the skill should push hard against crowded targets, descriptive correlation, and methods-heavy papers even when they are technically strong.
 
@@ -28,7 +28,7 @@ That means the skill should push hard against crowded targets, descriptive corre
 Use this skill when you need to:
 
 - score `candidates.json` into Tier 1 / Tier 2 / reject
-- explain why a paper is or is not CCN3-like
+- explain why a paper is or is not a strong radar hit
 - produce structured fields for `scored.json`
 - calibrate scoring language so the output is consistent day to day
 
@@ -43,13 +43,13 @@ Do **not** use this skill for:
 
 For every candidate, answer these in order:
 
-1. **Novel biology?**
+1. **Novel biology?**  
    New factor, mechanism, receptor-ligand axis, circuit, or vulnerability?
-2. **Tractable intervention handle?**
+2. **Tractable intervention handle?**  
    Secreted factor, receptor, enzyme, antibody path, degrader path, peptide, gene/RNA, or another credible modality?
-3. **Undeveloped therapeutic angle?**
-   Clear indication, but not already a crowded therapeutic stampede?
-4. **Causal evidence?**
+3. **Meaningful therapeutic angle?**  
+   Clear disease or intervention value, not just biological curiosity?
+4. **Causal evidence?**  
    In-vivo or intervention-grade evidence rather than descriptive association?
 
 If the answer to 1 or 2 is weak, the paper usually dies.
@@ -58,22 +58,22 @@ If 4 is weak, be skeptical of any Tier 1 claim.
 
 ## Tier definitions
 
-### Tier 1 — strong axis
+### Tier 1 — strong opportunity
 Use only when all of the following are true:
 
-- biology is genuinely fresh
-- therapeutic mapping is obvious
+- biology is genuinely fresh or underexploited
+- therapeutic mapping is obvious enough to act on
 - intervention handle is clear
 - evidence is causal enough to justify follow-up
-- the axis is not already a mature or crowded program
+- the story is differentiated enough to be worth special attention
 
 Set `follow_up: true`.
 
-### Tier 2 — druggable
+### Tier 2 — promising but limited
 Use when there is real actionability, but one of the following prevents Tier 1:
 
 - target/pathway is partly crowded
-- novelty is mechanistically meaningful but not truly virgin territory
+- novelty is mechanistically meaningful but not strong enough
 - evidence is promising but not yet decisive enough
 - modality story is plausible rather than de-risked
 
@@ -141,19 +141,19 @@ Good `why` language does two things:
 
 ## Common Pitfalls
 
-1. **Calling crowded-target chemistry Tier 1.**
+1. **Calling crowded-target chemistry Tier 1.**  
    Great medicinal chemistry is often Tier 2.
-2. **Letting journal prestige substitute for novelty.**
+2. **Letting journal prestige substitute for novelty.**  
    Nature/Science/Cell can still be rejects.
-3. **Overreading descriptive human data.**
+3. **Overreading descriptive human data.**  
    If the perturbation story is absent, be skeptical.
-4. **Confusing translational usefulness with undeveloped biology.**
+4. **Confusing translational usefulness with differentiated biology.**  
    These are not the same thing.
 
 ## Verification Checklist
 
 - [ ] Every retained paper passed the four-question filter
-- [ ] Tier 1 was used sparingly and only for truly strong axes
+- [ ] Tier 1 was used sparingly and only for truly strong opportunities
 - [ ] Tier 2 papers have a concrete intervention handle
 - [ ] Rejected papers were not kept just because they were high-profile
 - [ ] `why` states both the strongest positive and the limiting caveat

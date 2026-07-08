@@ -4,17 +4,18 @@ Use this when turning the Literature Radar workflow into a portable Git repo for
 
 ## What is safe to include
 
-Include stable, non-secret Notion context that future runs need:
+Include generic, non-secret setup material that another user can actually reuse:
 
-- Hermes Workspace page ID: `38a9cc47-9021-80f0-9e65-e718a2fd3d4a`
-- Literature Radar database URL: `https://app.notion.com/p/db3a26ceb86b467b8fe8c796a37902f8`
+- recommended Notion schema
 - Notion API version note: `2025-09-03`
-- Schema rule: patch the schema on the **data source**, not only at database creation
+- schema rule: patch the schema on the **data source**, not only at database creation
+- install instructions and placeholder env examples
 
 ## What must never be committed
 
 - live `NOTION_API_KEY`
 - alternate Notion secrets/tokens
+- user-specific workspace IDs or private database URLs
 - runtime state files (`seen.json`, `candidates.json`, `scored.json`, `notion_db.json`)
 
 ## Recommended repo contents
@@ -49,4 +50,4 @@ Before calling the repo ready:
 - confirm the skill frontmatter validates
 - install the skills into `~/.hermes/skills/research/`
 - verify the reference files are present after install
-- confirm the repo contains only safe Notion metadata, not secrets
+- confirm the repo contains only generic setup material, not secrets or user-specific wiring
