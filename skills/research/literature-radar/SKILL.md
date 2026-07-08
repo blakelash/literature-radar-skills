@@ -1,7 +1,7 @@
 ---
 name: literature-radar
-description: "Use when running or adapting a literature-radar workflow: fresh-paper discovery from preprints, indexed sources, and major-journal RSS feeds; therapeutic-angle triage; optional Notion sync; and feedback-aware calibration."
-version: 1.1.0
+description: "Use when running or adapting a modular literature-radar workflow: fresh-paper discovery from preprints, indexed sources, and major-journal RSS feeds; therapeutic-angle triage; optional sinks; and feedback-aware calibration."
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -21,7 +21,13 @@ Literature Radar is a high-signal paper scouting workflow for a selective lens:
 
 **new biology with a plausible therapeutic angle and enough evidence to be actionable.**
 
-This skill is for running, maintaining, or porting that workflow. It encodes the judging rubric, output format, Notion integration expectations, and failure modes that matter in practice.
+This skill is for running, maintaining, or porting that workflow. It encodes the judging rubric, output format, modular architecture, and integration expectations that matter in practice.
+
+## Design stance
+
+Treat the workflow as a set of **replaceable modules**, not one monolithic automation.
+
+The runner or scheduler is just one wrapper around the modules. A Claude Code scheduled routine may be a good example, but it should never be treated as the architecture itself.
 
 ## When to Use
 
@@ -29,10 +35,11 @@ Use this skill when you need to:
 
 - scan fresh bioRxiv / medRxiv / indexed journals / major-journal RSS feeds for rare high-value therapeutic biology
 - triage candidate papers into Tier 1 / Tier 2 / reject
-- push retained papers into a Literature Radar Notion database
-- calibrate triage using user feedback stored in Notion (`Verdict`, `My Comments`)
+- push retained papers into a sink such as Notion, Markdown, CSV, or another store
+- calibrate triage using user feedback stored in a review system (`Verdict`, `My Comments`)
 - verify or correct rows after ingestion
 - recover from rerun/state issues without corrupting the daily shortlist
+- explain the workflow to workshop users as a modular pattern
 
 Do **not** use this skill for:
 
@@ -81,20 +88,39 @@ Reject papers that are primarily:
 
 ## Workflow architecture
 
-### Stage 1 — fetch + lexical prefilter
+Think in modules.
+
+### 1. Source adapters
+Typical inputs:
+- bioRxiv / medRxiv
+- OpenAlex or equivalent journal APIs
+- direct journal RSS feeds
+
+### 2. Normalize + dedupe
+Every source should normalize into a shared candidate contract before downstream filtering.
+
+Minimum useful fields:
+- `title`
+- `abstract`
+- `url`
+- `doi`
+- `journal`
+- `source`
+- `source_type`
+- `published`
+
+Dedupe by DOI first, then URL/title.
+
+### 3. Prefilter
+Use a cheap recall-oriented step before expensive agent judgment.
+
 Typical behavior:
+- score for novelty / druggability / therapeutic / in-vivo cues
+- keep recall high
+- avoid spending model calls on obvious rejects
 
-- pull ~24–48h of new papers from bioRxiv + medRxiv
-- pull journal-sourced candidates from OpenAlex / flagship / translational venues
-- pull direct RSS entries from major journals when titles/abstracts are available even without open full text
-- dedupe against `seen.json`
-- score for recall using novelty / druggability / therapeutic / in-vivo cues
-- write `candidates.json`
-
-The prefilter should be tuned for **recall**, not final precision. RSS should be treated as an extra Stage-1 source, not a replacement for preprints or indexed APIs.
-
-### Stage 2 — agent triage
-Read `candidates.json` and score each candidate with structured fields:
+### 4. Stage 2 — agent triage
+Read normalized candidates and score each retained candidate with structured fields:
 
 - `tier`
 - `llm_score` (0–10)
@@ -119,28 +145,45 @@ Suggested modality values:
 - `other`
 - `unknown`
 
-## Output expectations
+### 5. Sink
+The workflow may write to any useful destination:
 
-### Notion
-The workflow may write to a user-created Literature Radar database in Notion.
+- Notion
+- Markdown digest
+- CSV / JSON
+- local DB
+- message summary
 
-Recommended feedback fields:
+Important rule:
+- sinks are optional and swappable
+- one sink failing should not erase all useful output
 
-- `Verdict` — Yes / Maybe / No
-- `My Comments` — free-text feedback
-- `Follow-up` — user tick box for targets worth deeper pursuit
+### 6. Feedback + verification
+Recommended portable feedback fields:
 
-Recommended verification fields:
+- `Verdict`
+- `My Comments`
+- `Follow-up`
+
+Recommended portable verification fields:
 
 - `Verified`
 - `Verified On`
 - `Verification Notes`
 
-### RSS starter
-For a workshop-friendly implementation, keep a feed template plus a simple fetcher in source control. This repo includes `templates/journal_feeds.json`, `scripts/fetch_journal_rss.py`, and `references/journal-rss.md`.
+## Output expectations
+
+### Portable contracts
+For a workshop-friendly implementation, keep the contracts in source control.
+This repo includes:
+
+- `templates/candidate-schema.json`
+- `templates/scored-schema.json`
+- `templates/journal_feeds.json`
+- `references/journal-rss.md`
 
 ### Fallback artifacts
-Always produce fallback artifacts even if Notion is unavailable:
+Always produce fallback artifacts even if your preferred sink is unavailable:
 
 - `digest.md`
 - `push_summary.txt`
@@ -169,10 +212,10 @@ Correct pattern:
 3. create pages using the `data_source_id` parent form when required by your implementation
 
 ### 3. Feedback-aware calibration
-Before daily scoring, if Notion is available and the state cache includes the database linkage:
+Before daily scoring, if a feedback store is available and state cache includes the linkage:
 
-- read the cached ids
-- query the data source for rows where `Verdict` is set or `My Comments` is non-empty
+- read the cached ids/handles
+- query rows where `Verdict` is set or `My Comments` is non-empty
 - use those rows to refine the current day's triage
 
 Zero feedback rows is **not** an error.
@@ -226,11 +269,26 @@ Best practice:
 - prefer online-now / in-press / AOP feeds where available if you want the earliest signal
 - tolerate best-effort metadata enrichment failures rather than failing the whole run
 
-See `references/journal-rss.md`. 
+See `references/journal-rss.md`.
 
-## Journal-day heuristic
-Nature's main issue tends to matter most on Wednesdays; Science on Thursdays.
-On those days, give extra weight to strong journal-sourced flagship papers from those venues.
+## Runner principle
+
+Possible runners include:
+
+- Claude Code scheduled routine
+- Hermes cron
+- local shell or Python cron
+- CI job
+- another autonomous agent
+
+The runner should stay thin and mostly just trigger:
+
+1. source fetch
+2. normalize + dedupe
+3. prefilter
+4. triage
+5. sink outputs
+6. later feedback refresh
 
 ## Common Pitfalls
 
@@ -238,22 +296,26 @@ On those days, give extra weight to strong journal-sourced flagship papers from 
    A paper can be therapeutically relevant without being a Tier 1 opportunity.
 2. **Overvaluing crowded targets.**  
    Strong chemistry on a known target is often Tier 2, not Tier 1.
-3. **Failing hard when Notion is down.**  
-   The workflow should still produce the digest and push summary.
+3. **Failing hard when one sink is down.**  
+   The workflow should still produce fallback artifacts.
 4. **Treating `OpenAlex` as the source label.**  
    Prefer the publishing venue/journal name when present.
 5. **Corrupting state with same-day reruns.**  
    Use a temp state dir when recovering or debugging.
-6. **Ignoring user feedback and verification state.**  
+6. **Letting the runner absorb workflow logic.**  
+   Keep the scientific logic in the modules, not the scheduler wrapper.
+7. **Ignoring user feedback and verification state.**  
    Verdict/comments/verification are the calibration loop; use them.
 
 ## Verification Checklist
 
 - [ ] Candidate selection reflects a clear therapeutic-angle lens
+- [ ] Stage boundaries are understandable and replaceable
+- [ ] Candidates normalize into a shared contract before triage
 - [ ] Tier 1 retained only for truly strong opportunities
 - [ ] Tier 2 includes real translational/druggable value without overstating novelty
-- [ ] `scored.json` includes the expected structured fields
-- [ ] Notion feedback rows were queried when available, or skipped gracefully when unavailable
+- [ ] Scored output includes the expected structured fields
+- [ ] Feedback rows were queried when available, or skipped gracefully when unavailable
 - [ ] Verification columns are present if the user wants a trusted-row workflow
-- [ ] Fallback digest artifacts were produced even if Notion sync failed
+- [ ] Fallback artifacts were produced even if the preferred sink failed
 - [ ] Reruns avoided mutating production `seen.json` during debugging

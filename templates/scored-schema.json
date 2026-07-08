@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Literature Radar Scored Item",
+  "description": "Portable Stage-2 scored output contract for retained papers.",
+  "type": "object",
+  "required": [
+    "tier",
+    "llm_score",
+    "target",
+    "indication",
+    "modality",
+    "archetype",
+    "why",
+    "follow_up"
+  ],
+  "properties": {
+    "tier": {
+      "type": "string",
+      "enum": ["Tier 1", "Tier 2"]
+    },
+    "llm_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "target": {"type": "string"},
+    "indication": {"type": "string"},
+    "modality": {
+      "type": "string",
+      "enum": [
+        "secreted/hormone",
+        "GPCR/receptor",
+        "small molecule",
+        "degrader",
+        "antibody/biologic",
+        "gene/RNA",
+        "peptide",
+        "other",
+        "unknown"
+      ]
+    },
+    "archetype": {"type": "string"},
+    "why": {"type": "string"},
+    "follow_up": {"type": "boolean"}
+  },
+  "additionalProperties": true
+}

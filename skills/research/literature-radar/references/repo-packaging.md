@@ -11,6 +11,8 @@ Include generic, non-secret setup material that another user can actually reuse:
 - schema rule: patch the schema on the **data source**, not only at database creation
 - install instructions and placeholder env examples
 - starter feed templates and generic RSS-ingestion scripts
+- stage contracts and architecture docs
+- runner examples stored separately from the core workflow docs
 
 ## What must never be committed
 
@@ -25,7 +27,11 @@ Include generic, non-secret setup material that another user can actually reuse:
 - `skills/research/literature-radar/references/`
 - sibling skills for triage, Notion sync, recovery, and verification
 - `docs/notion-context.md`
+- `docs/modular-architecture.md`
+- `docs/runner-examples.md`
 - `templates/.env.example`
+- `templates/candidate-schema.json`
+- `templates/scored-schema.json`
 - `templates/journal_feeds.json`
 - `scripts/fetch_journal_rss.py`
 - `scripts/install_local.sh`
@@ -54,3 +60,4 @@ Before calling the repo ready:
 - install the skills into `~/.hermes/skills/research/`
 - verify the reference files are present after install
 - confirm the repo contains only generic setup material, not secrets or user-specific wiring
+- confirm runner-specific examples are clearly separate from the architecture itself

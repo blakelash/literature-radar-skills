@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Literature Radar Candidate",
+  "description": "Portable normalized Stage-1 candidate contract for workshop users.",
+  "type": "object",
+  "required": [
+    "title",
+    "abstract",
+    "url",
+    "doi",
+    "journal",
+    "source",
+    "source_type",
+    "published"
+  ],
+  "properties": {
+    "title": {"type": "string"},
+    "abstract": {"type": "string"},
+    "url": {"type": "string"},
+    "doi": {"type": "string"},
+    "journal": {"type": "string"},
+    "source": {"type": "string"},
+    "source_type": {
+      "type": "string",
+      "description": "Examples: biorxiv, medrxiv, openalex, journal_rss"
+    },
+    "published": {
+      "type": "string",
+      "description": "ISO-8601 date/time when available"
+    }
+  },
+  "additionalProperties": true
+}
