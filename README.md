@@ -45,6 +45,7 @@ The **runner is intentionally the least important part** of the workshop artifac
 | `templates/journal_feeds.json` | editable starter pack of major-journal RSS feeds |
 | `templates/verification-notes-template.md` | verification-note template |
 | `scripts/fetch_journal_rss.py` | stdlib-only RSS fetcher with best-effort metadata enrichment |
+| `memory/interests.md` | this deployment's living interest memory — any runner should read it before triaging and update it as feedback comes in |
 | `scripts/install_local.sh` | installs the skill suite into `~/.hermes/skills/research/` |
 | `examples/runners/` | example runner patterns, not required infrastructure |
 
