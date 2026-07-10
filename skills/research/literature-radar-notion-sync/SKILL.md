@@ -19,7 +19,7 @@ metadata:
 
 This skill writes retained papers to a Notion database — one row per Tier 1 / Tier 2 paper. It is a **write-only sink**: it publishes the digest, it does not read anything back.
 
-Full field-by-field detail, the create sequence, and value formats live in `docs/notion-spec.md`. This skill is the operational summary.
+Full field-by-field detail, the create sequence, and value formats live in `references/notion-spec.md`. This skill is the operational summary.
 
 ## When to Use
 
@@ -66,7 +66,7 @@ POSTing `/databases` with a full `properties` block can be silently ignored. Do 
 
 Keep the ids straight: `database_id` for the shareable URL, `data_source_id` for page-create calls.
 
-See `docs/notion-spec.md` for exact request bodies.
+See `references/notion-spec.md` for exact request bodies.
 
 ## Value formats (common mistakes)
 

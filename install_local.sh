@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC_DIR="$REPO_DIR/skills/research"
 DEST_DIR="$HOME/.hermes/skills/research"
 
@@ -14,3 +14,4 @@ for skill_dir in "$SRC_DIR"/*; do
 done
 
 echo "Installed research skills to: $DEST_DIR"
+

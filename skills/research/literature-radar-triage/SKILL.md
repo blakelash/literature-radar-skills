@@ -17,7 +17,7 @@ metadata:
 
 This skill is the judgment step: decide which candidates survive Stage 2, assign a tier and score, and produce the structured fields the sink needs.
 
-The lens is the one configurable input (`templates/lens.md`). Its default focus:
+The lens is the one configurable input (`../literature-radar/references/lens.md`). Its default focus:
 
 **new or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
@@ -40,7 +40,7 @@ Do **not** use this skill for:
 
 ## Two-stage flow
 
-1. **Lexical prefilter (recall-first)** — cheap keyword scoring cuts hundreds of candidates to a few dozen. Bias toward keeping borderline papers; the prefilter never makes a final call. See the boost/penalty term groups in `docs/ranking-rubric.md`.
+1. **Lexical prefilter (recall-first)** — cheap keyword scoring cuts hundreds of candidates to a few dozen. Bias toward keeping borderline papers; the prefilter never makes a final call. See the boost/penalty term groups in `references/ranking-rubric.md`.
 2. **LLM triage (precision-first)** — apply the four-question filter below to each survivor, assign tier + score, drop rejects.
 
 ## Four-question filter
@@ -83,7 +83,7 @@ Order the digest by tier, then `llm_score` descending.
 
 ## Output schema
 
-Each retained item (see `templates/scored-schema.json`):
+Each retained item (see `assets/scored-schema.json`):
 
 - `tier` — `Tier 1` | `Tier 2`
 - `llm_score` — 0–10

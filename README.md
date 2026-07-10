@@ -1,6 +1,6 @@
 # Literature Radar Skills
 
-A minimal, portable skill suite for a **literature monitoring routine**. This is the Demo 4 artifact: a stable, reusable workflow that watches for new papers, ranks them against a fixed rubric, and writes a digest to Notion.
+A minimal, portable skill suite for a **literature monitoring routine**. This is the Demo 4 artifact: a stable, reusable workflow that watches for new papers, ranks them against a configurable lens, and writes a digest to Notion.
 
 Three jobs, nothing more:
 
@@ -12,34 +12,50 @@ Three jobs, nothing more:
 
 ## The lens (the one thing you configure)
 
-Everything except the **lens** is fixed. The lens states what the radar hunts for and what to ignore — it lives in `templates/lens.md` and is the one file you edit per user.
+Everything except the **lens** is fixed. The lens states what the radar hunts for and what to ignore — it lives in `skills/research/literature-radar/references/lens.md` and is the one file you edit per user.
 
 Default focus statement:
 
 > **New or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
-Not "good paper," not journal prestige. The worked example shipped in `templates/lens.md` is a **PTER / non-GLP1 obesity** lens; swap it for your own. See `docs/ranking-rubric.md` for how the lens feeds ranking.
+Not "good paper," not journal prestige. The worked example shipped in `skills/research/literature-radar/references/lens.md` is a **PTER / non-GLP1 obesity** lens; swap it for your own. See `skills/research/literature-radar-triage/references/ranking-rubric.md` for how the lens feeds ranking.
 
 ## What is in this repo
 
-| Path | Purpose |
-|---|---|
-| `skills/research/literature-radar/` | umbrella skill: orchestrates mine → rank → write |
-| `skills/research/literature-radar-triage/` | the ranking rubric, operationalized |
-| `skills/research/literature-radar-notion-sync/` | the Notion write sink |
-| `docs/data-sources.md` | concrete RSS feeds, preprint APIs, and OpenAlex references |
-| `docs/ranking-rubric.md` | prefilter + tiering + scoring detail |
-| `docs/notion-spec.md` | exact Notion schema, property types, value formats, create sequence |
-| `docs/modular-architecture.md` | module contracts and extension points |
-| `docs/journal-rss.md` | how the RSS fetcher works |
-| `docs/runner-examples.md` | optional runner/scheduler examples |
-| `templates/journal_feeds.json` | editable source config (RSS + preprint + indexed) |
-| `templates/lens.md` | the editable lens (what to hunt for) — the one file you customize |
-| `templates/candidate-schema.json` | normalized Stage-1 candidate contract |
-| `templates/scored-schema.json` | Stage-2 scored-output contract |
-| `scripts/fetch_journal_rss.py` | stdlib-only RSS fetcher |
-| `scripts/install_local.sh` | installs the skills into `~/.hermes/skills/research/` |
-| `examples/runners/` | runner examples, not required infrastructure |
+Everything lives **inside the skill that owns it** — there are no top-level `docs/` or `templates/` folders. Each skill carries its own `references/` (docs), `assets/` (schemas, configs), and `scripts/`, following the Agent Skills convention.
+
+```text
+literature-radar-skills/
+├── README.md
+├── install_local.sh                         # installs the 3 skills into ~/.hermes/skills/research/
+└── skills/research/
+    ├── literature-radar/                     # umbrella: orchestrates mine → rank → write
+    │   ├── SKILL.md
+    │   ├── references/
+    │   │   ├── lens.md                        # ★ the one file you edit — what to hunt for
+    │   │   ├── data-sources.md                # RSS feeds, preprint APIs, OpenAlex
+    │   │   ├── journal-rss.md                 # how the RSS fetcher works
+    │   │   ├── modular-architecture.md        # module contracts + extension points
+    │   │   └── runner-examples.md             # optional scheduler wrappers
+    │   ├── assets/
+    │   │   ├── journal_feeds.json             # source config (RSS + preprint + indexed)
+    │   │   └── candidate-schema.json          # Stage-1 normalized candidate contract
+    │   └── scripts/
+    │       └── fetch_journal_rss.py           # stdlib-only RSS fetcher
+    ├── literature-radar-triage/              # the ranking rubric, operationalized
+    │   ├── SKILL.md
+    │   ├── references/
+    │   │   ├── ranking-rubric.md              # prefilter + tiering + scoring detail
+    │   │   └── triage-calibration-examples.md # worked Tier 1 / 2 / reject cases
+    │   └── assets/
+    │       └── scored-schema.json             # Stage-2 scored-output contract
+    └── literature-radar-notion-sync/         # the Notion write sink
+        ├── SKILL.md
+        └── references/
+            └── notion-spec.md                 # exact schema, property types, create sequence
+```
+
+Each `SKILL.md` links to its own references/assets, so loading a skill pulls in exactly the material that skill needs — nothing scattered across the repo root.
 
 ## The pipeline
 
@@ -48,25 +64,25 @@ sources ──► normalize + dedupe ──► prefilter (recall) ──► tria
 (RSS / preprint / OpenAlex)                                                       (+ digest.md fallback)
 ```
 
-1. **Mine** — pull candidates from the sources in `docs/data-sources.md`; normalize each into `templates/candidate-schema.json`; dedupe by DOI → URL → title.
-2. **Rank** — lexical prefilter cuts volume (recall-first), then LLM triage assigns `tier` + `llm_score` and drops rejects (`docs/ranking-rubric.md`).
-3. **Write** — push Tier 1 / Tier 2 rows to Notion per `docs/notion-spec.md`; always also write a local `digest.md`.
+1. **Mine** — pull candidates from the sources in `skills/research/literature-radar/references/data-sources.md`; normalize each into `skills/research/literature-radar/assets/candidate-schema.json`; dedupe by DOI → URL → title.
+2. **Rank** — lexical prefilter cuts volume (recall-first), then LLM triage assigns `tier` + `llm_score` and drops rejects (`skills/research/literature-radar-triage/references/ranking-rubric.md`).
+3. **Write** — push Tier 1 / Tier 2 rows to Notion per `skills/research/literature-radar-notion-sync/references/notion-spec.md`; always also write a local `digest.md`.
 
 ## Contracts
 
-**Stage-1 candidate** (`templates/candidate-schema.json`): `title`, `abstract`, `url`, `doi`, `journal`, `source`, `source_type`, `published`.
+**Stage-1 candidate** (`skills/research/literature-radar/assets/candidate-schema.json`): `title`, `abstract`, `url`, `doi`, `journal`, `source`, `source_type`, `published`.
 
-**Stage-2 scored** (`templates/scored-schema.json`): `tier`, `llm_score`, `target`, `indication`, `modality`, `archetype`, `why`, `follow_up`.
+**Stage-2 scored** (`skills/research/literature-radar-triage/assets/scored-schema.json`): `tier`, `llm_score`, `target`, `indication`, `modality`, `archetype`, `why`, `follow_up`.
 
 ## Notion output (summary)
 
-One row per retained paper. Columns: `Title`, `DOI`, `URL`, `Source`, `Journal`, `Published`, `Tier`, `Score`, `Target`, `Indication`, `Modality`, `Archetype`, `Why`, `Follow-up`. Full spec (types, formats, the 2025-09-03 data-source create sequence) in `docs/notion-spec.md`.
+One row per retained paper. Columns: `Title`, `DOI`, `URL`, `Source`, `Journal`, `Published`, `Tier`, `Score`, `Target`, `Indication`, `Modality`, `Archetype`, `Why`, `Follow-up`. Full spec (types, formats, the 2025-09-03 data-source create sequence) in `skills/research/literature-radar-notion-sync/references/notion-spec.md`.
 
 ## Install into Hermes locally
 
 ```bash
 cd literature-radar-skills
-bash scripts/install_local.sh
+bash install_local.sh
 ```
 
 Or manually:
@@ -93,16 +109,19 @@ Notion is preferred but not required — if auth is unavailable the run still wr
 
 ## What to customize
 
-- **Lens** — edit `templates/lens.md`. This is the main knob: what to prioritize, deprioritize, and treat as automatic Tier 1. The shipped example is a PTER / non-GLP1 obesity lens.
-- **Sources** — edit `templates/journal_feeds.json` (add/remove RSS feeds, adjust preprint/indexed config).
-- **Rubric** — tune the boost/penalty terms and tier thresholds in `docs/ranking-rubric.md`.
-- **Runner** — RSS fetch → triage → Notion write can run under a Claude Code routine, Hermes cron, plain cron, or CI. See `docs/runner-examples.md`.
+- **Lens** — edit `skills/research/literature-radar/references/lens.md`. This is the main knob: what to prioritize, deprioritize, and treat as automatic Tier 1. The shipped example is a PTER / non-GLP1 obesity lens.
+- **Sources** — edit `skills/research/literature-radar/assets/journal_feeds.json` (add/remove RSS feeds, adjust preprint/indexed config).
+- **Rubric** — tune the boost/penalty terms and tier thresholds in `skills/research/literature-radar-triage/references/ranking-rubric.md`.
+- **Runner** — RSS fetch → triage → Notion write can run under a Claude Code routine, Hermes cron, plain cron, or CI. See `skills/research/literature-radar/references/runner-examples.md`.
 
 ## Notes
 
 - This repo is meant to be adapted, not copied blindly.
 - Keep secrets and runtime state out of version control.
 - GitHub push requires working auth (`gh auth login` or `GITHUB_TOKEN`).
+
+
+
 
 
 

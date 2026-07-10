@@ -5,7 +5,7 @@ radar should hunt for and what to ignore. The mining, ranking mechanics, and Not
 sink stay the same no matter what you put here — only this file changes per user.
 
 Copy this file, edit the block below, and point your runner prompt at it (see the
-Demo 4 routine prompt and `docs/ranking-rubric.md`).
+Demo 4 routine prompt and `../literature-radar-triage/references/ranking-rubric.md`).
 
 ---
 

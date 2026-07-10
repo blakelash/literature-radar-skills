@@ -2,7 +2,7 @@
 
 How Literature Radar decides which papers survive and how they are ordered. Two stages: a cheap lexical **prefilter** (recall-first), then an LLM **triage** (precision-first) that assigns a tier and a score.
 
-The **lens** is the one configurable input (it lives in `templates/lens.md`). Its default focus statement:
+The **lens** is the one configurable input (it lives in `../literature-radar/references/lens.md`). Its default focus statement:
 
 > **New or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
@@ -101,7 +101,7 @@ Order the digest by tier first, then `llm_score` descending.
 
 ## Structured output per retained paper
 
-Each Tier 1 / Tier 2 paper carries (see `templates/scored-schema.json`):
+Each Tier 1 / Tier 2 paper carries (see `assets/scored-schema.json`):
 
 - `tier` — `Tier 1` | `Tier 2`
 - `llm_score` — 0–10

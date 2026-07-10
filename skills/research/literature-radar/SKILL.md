@@ -21,7 +21,7 @@ Literature Radar is a monitoring routine: it mines new papers, ranks them for on
 
 **Scope:** monitoring only. No memory, no feedback loop, no preference learning (that is Demo 5). Keeping it write-only makes the routine simple and reproducible.
 
-The lens is the one thing you configure (`templates/lens.md`). Default focus:
+The lens is the one thing you configure (`references/lens.md`). Default focus:
 
 **new or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
@@ -49,18 +49,18 @@ sources → normalize + dedupe → prefilter (recall) → triage (precision) →
 ```
 
 ### 1. Mine
-Pull candidates from the sources in `docs/data-sources.md`:
-- **Journal RSS** (flagship venues; config in `templates/journal_feeds.json` → `journal_rss`; fetch with `scripts/fetch_journal_rss.py`)
+Pull candidates from the sources in `references/data-sources.md`:
+- **Journal RSS** (flagship venues; config in `assets/journal_feeds.json` → `journal_rss`; fetch with `scripts/fetch_journal_rss.py`)
 - **Preprints** (bioRxiv / medRxiv details API; date-range browse only, `version == "1"`, windows ≤ 3 days)
 - **Indexed** (OpenAlex works; filter by journal source id + date; reconstruct inverted-index abstracts)
 
 Normalize every item into the candidate contract, then dedupe by **DOI → canonical URL → title**.
 
-Candidate fields (`templates/candidate-schema.json`):
+Candidate fields (`assets/candidate-schema.json`):
 `title`, `abstract`, `url`, `doi`, `journal`, `source`, `source_type`, `published`.
 
 ### 2. Rank
-Two stages (full detail in `docs/ranking-rubric.md`):
+Two stages (full detail in `../literature-radar-triage/references/ranking-rubric.md`):
 
 - **Prefilter (recall-first):** cheap keyword scoring cuts volume; keep borderline papers, never make a final call here.
 - **Triage (precision-first):** apply the four-question filter, assign tier + `llm_score`, drop rejects.
@@ -68,19 +68,19 @@ Two stages (full detail in `docs/ranking-rubric.md`):
 Four questions: novel biology? tractable handle? therapeutic angle? causal evidence?
 - Q1/Q2 weak → reject. Q3 weak → Tier 2. Q4 weak → not Tier 1.
 
-Scored fields (`templates/scored-schema.json`):
+Scored fields (`../literature-radar-triage/assets/scored-schema.json`):
 `tier`, `llm_score`, `target`, `indication`, `modality`, `archetype`, `why`, `follow_up`.
 
 Order the digest by tier, then `llm_score` descending.
 
 ### 3. Write
-Push Tier 1 / Tier 2 rows to Notion per `docs/notion-spec.md`. Always also write a local `digest.md` so a run produces a useful artifact even if Notion auth is unavailable.
+Push Tier 1 / Tier 2 rows to Notion per `../literature-radar-notion-sync/references/notion-spec.md`. Always also write a local `digest.md` so a run produces a useful artifact even if Notion auth is unavailable.
 
 ## Notion output (summary)
 
 One row per retained paper. Columns: `Title`, `DOI`, `URL`, `Source`, `Journal`, `Published`, `Tier`, `Score`, `Target`, `Indication`, `Modality`, `Archetype`, `Why`, `Follow-up`.
 
-Critical API rule (2025-09-03): create the database shell with the title only, **PATCH the schema onto the data source**, then create rows with the `data_source_id` parent. See `docs/notion-spec.md`.
+Critical API rule (2025-09-03): create the database shell with the title only, **PATCH the schema onto the data source**, then create rows with the `data_source_id` parent. See `../literature-radar-notion-sync/references/notion-spec.md`.
 
 ## Runner principle
 
@@ -90,7 +90,7 @@ The routine is a thin wrapper. Any of these can drive it:
 - plain shell / Python cron
 - CI job
 
-Keep the scientific logic in the modules (mine / rank / write), not in the scheduler. See `docs/runner-examples.md`.
+Keep the scientific logic in the modules (mine / rank / write), not in the scheduler. See `references/runner-examples.md`.
 
 ## Common Pitfalls
 

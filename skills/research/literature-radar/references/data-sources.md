@@ -1,6 +1,6 @@
 # Data Sources
 
-Concrete references for where Literature Radar gets candidate papers. All sources normalize into the same candidate contract (`templates/candidate-schema.json`) before ranking.
+Concrete references for where Literature Radar gets candidate papers. All sources normalize into the same candidate contract (`assets/candidate-schema.json`) before ranking.
 
 There are three source families. Use them together for coverage; dedupe by DOI first, then canonical URL, then title.
 
@@ -10,7 +10,7 @@ There are three source families. Use them together for coverage; dedupe by DOI f
 
 RSS gives the earliest, cheapest signal from top journals. Even when the full paper is paywalled, feeds usually expose **title, article URL, DOI, publication date, and an abstract-like summary** — enough to rank.
 
-The starter feed list lives in `templates/journal_feeds.json` under `journal_rss`. Current defaults:
+The starter feed list lives in `assets/journal_feeds.json` under `journal_rss`. Current defaults:
 
 | Journal | Feed URL |
 |---|---|
@@ -45,7 +45,7 @@ The starter feed list lives in `templates/journal_feeds.json` under `journal_rss
 
 Preprints are the broadest net and often the first appearance of new biology.
 
-Config lives under `preprint_api` in `templates/journal_feeds.json`.
+Config lives under `preprint_api` in `assets/journal_feeds.json`.
 
 - **bioRxiv details API:** `https://api.biorxiv.org/details/biorxiv/{start_date}/{end_date}/{cursor}`
 - **medRxiv details API:** `https://api.biorxiv.org/details/medrxiv/{start_date}/{end_date}/{cursor}`
@@ -93,5 +93,5 @@ Whatever the source, each item becomes one candidate:
 }
 ```
 
-See `templates/candidate-schema.json` for the full contract, then hand the deduped candidate list to the ranking step (`docs/ranking-rubric.md`).
+See `assets/candidate-schema.json` for the full contract, then hand the deduped candidate list to the ranking step (`../literature-radar-triage/references/ranking-rubric.md`).
 

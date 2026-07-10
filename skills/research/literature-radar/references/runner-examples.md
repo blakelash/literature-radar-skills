@@ -72,11 +72,7 @@ What it should represent in the workshop:
 
 ## Advice for the repo
 
-The repo should keep runner-specific content in a clearly separate place such as:
+Keep runner-specific content out of the core workflow instructions — this file (a reference of the umbrella skill) is where runner examples live, separate from the mine/rank/write logic in `SKILL.md`. That keeps the workflow instructions clean and prevents any one scheduler example from becoming the implicit product.
 
-- `examples/runners/`
-- `docs/runner-examples.md`
-
-That keeps the architecture docs clean and prevents the scheduler example from becoming the implicit product.
 
 

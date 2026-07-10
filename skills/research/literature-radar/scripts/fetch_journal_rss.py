@@ -205,7 +205,7 @@ def load_feeds(path: Path) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--feeds', default='templates/journal_feeds.json', help='feed config JSON path')
+    ap.add_argument('--feeds', default='assets/journal_feeds.json', help='feed config JSON path (relative to the skill dir)')
     ap.add_argument('--output', default='state/journal_rss_items.json', help='output JSON path')
     ap.add_argument('--days', type=int, default=14, help='keep items published within this many days when dates exist')
     ap.add_argument('--limit-per-feed', type=int, default=25, help='max entries to parse per feed')
@@ -266,4 +266,5 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
 
