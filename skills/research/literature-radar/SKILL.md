@@ -21,9 +21,11 @@ Literature Radar is a monitoring routine: it mines new papers, ranks them for on
 
 **Scope:** monitoring only. No memory, no feedback loop, no preference learning (that is Demo 5). Keeping it write-only makes the routine simple and reproducible.
 
-The lens is fixed:
+The lens is the one thing you configure (`templates/lens.md`). Default focus:
 
 **new or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
+
+Read the lens before ranking; a user lens can narrow it (the shipped example targets PTER / non-GLP1 obesity).
 
 ## When to Use
 
@@ -107,4 +109,5 @@ Keep the scientific logic in the modules (mine / rank / write), not in the sched
 - [ ] Tier 1 used sparingly; every retained paper has structured fields
 - [ ] Digest ordered by tier, then `llm_score`
 - [ ] Notion rows written via the data_source_id path; `digest.md` produced as fallback
+
 

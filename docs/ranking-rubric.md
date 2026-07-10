@@ -2,11 +2,11 @@
 
 How Literature Radar decides which papers survive and how they are ordered. Two stages: a cheap lexical **prefilter** (recall-first), then an LLM **triage** (precision-first) that assigns a tier and a score.
 
-The lens is fixed for this demo:
+The **lens** is the one configurable input (it lives in `templates/lens.md`). Its default focus statement:
 
 > **New or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
-Not "good paper." Not "high-impact journal." Novel biology + a druggable handle + an indication nobody has developed yet.
+Not "good paper." Not "high-impact journal." Novel biology + a druggable handle + an indication nobody has developed yet. Your lens can narrow this further (the shipped example targets PTER / non-GLP1 obesity) — its prioritize / deprioritize / automatic-Tier-1 entries adjust the boosts, penalties, and thresholds below.
 
 ---
 
@@ -120,4 +120,5 @@ Two sentences max. Sentence one: the strongest positive. Sentence two: the limit
 ## Worked examples
 
 See `skills/research/literature-radar/references/triage-calibration-examples.md` for concrete Tier 1 / Tier 2 / reject cases.
+
 

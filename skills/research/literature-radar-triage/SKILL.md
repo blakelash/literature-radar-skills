@@ -17,13 +17,11 @@ metadata:
 
 This skill is the judgment step: decide which candidates survive Stage 2, assign a tier and score, and produce the structured fields the sink needs.
 
-The bar is fixed:
+The lens is the one configurable input (`templates/lens.md`). Its default focus:
 
 **new or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
-Not "good paper." Not journal prestige. Novel biology + a druggable handle + an indication nobody has developed yet.
-
-Full scoring detail lives in `docs/ranking-rubric.md`. This skill is the operational summary.
+Not "good paper." Not journal prestige. A user lens can narrow this (the shipped example targets PTER / non-GLP1 obesity); read it before scoring and let its prioritize / deprioritize / automatic-Tier-1 entries steer the tiers.
 
 ## When to Use
 
@@ -121,4 +119,5 @@ Two sentences max. Sentence one names the strongest positive; sentence two names
 - [ ] Rejected papers were not kept just because they were high-profile
 - [ ] `why` states both the strongest positive and the limiting caveat
 - [ ] Digest ordered by tier, then `llm_score`
+
 

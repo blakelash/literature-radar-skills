@@ -10,11 +10,15 @@ Three jobs, nothing more:
 
 > Scope note: this repo is monitoring only. There is **no memory, feedback loop, or preference learning** here — that is Demo 5's job. This keeps the routine simple, inspectable, and reproducible.
 
-## The lens (fixed for this demo)
+## The lens (the one thing you configure)
+
+Everything except the **lens** is fixed. The lens states what the radar hunts for and what to ignore — it lives in `templates/lens.md` and is the one file you edit per user.
+
+Default focus statement:
 
 > **New or underexploited biology with a plausible, undeveloped therapeutic angle, backed by causal evidence.**
 
-Not "good paper," not journal prestige. See `docs/ranking-rubric.md`.
+Not "good paper," not journal prestige. The worked example shipped in `templates/lens.md` is a **PTER / non-GLP1 obesity** lens; swap it for your own. See `docs/ranking-rubric.md` for how the lens feeds ranking.
 
 ## What is in this repo
 
@@ -30,6 +34,7 @@ Not "good paper," not journal prestige. See `docs/ranking-rubric.md`.
 | `docs/journal-rss.md` | how the RSS fetcher works |
 | `docs/runner-examples.md` | optional runner/scheduler examples |
 | `templates/journal_feeds.json` | editable source config (RSS + preprint + indexed) |
+| `templates/lens.md` | the editable lens (what to hunt for) — the one file you customize |
 | `templates/candidate-schema.json` | normalized Stage-1 candidate contract |
 | `templates/scored-schema.json` | Stage-2 scored-output contract |
 | `scripts/fetch_journal_rss.py` | stdlib-only RSS fetcher |
@@ -88,6 +93,7 @@ Notion is preferred but not required — if auth is unavailable the run still wr
 
 ## What to customize
 
+- **Lens** — edit `templates/lens.md`. This is the main knob: what to prioritize, deprioritize, and treat as automatic Tier 1. The shipped example is a PTER / non-GLP1 obesity lens.
 - **Sources** — edit `templates/journal_feeds.json` (add/remove RSS feeds, adjust preprint/indexed config).
 - **Rubric** — tune the boost/penalty terms and tier thresholds in `docs/ranking-rubric.md`.
 - **Runner** — RSS fetch → triage → Notion write can run under a Claude Code routine, Hermes cron, plain cron, or CI. See `docs/runner-examples.md`.
@@ -97,4 +103,7 @@ Notion is preferred but not required — if auth is unavailable the run still wr
 - This repo is meant to be adapted, not copied blindly.
 - Keep secrets and runtime state out of version control.
 - GitHub push requires working auth (`gh auth login` or `GITHUB_TOKEN`).
+
+
+
 
