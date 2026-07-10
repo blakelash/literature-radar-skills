@@ -1,22 +1,37 @@
 # Modular Architecture
 
-This repo is meant to teach a **replaceable module graph**, not a single monolithic automation.
+This repo teaches a **replaceable module graph**, not a monolithic automation.
 
 ## Design rule
 
 Every component should have a clear contract.
-A participant should be able to swap one layer without rewriting the others.
+A user should be able to swap one layer without rewriting the others.
 
 ## Recommended module graph
 
 ```text
-sources -> normalize -> dedupe -> prefilter -> triage -> sink
-                                      ^                    |
-                                      |                    v
-                               recovery/state      feedback + verification
+topic lens -> sources -> normalize -> dedupe -> prefilter -> triage -> sink
+                                                           ^             |
+                                                           |             v
+                                                     feedback loop   local outputs
 ```
 
 ## Modules
+
+### 0. Topic lens
+Purpose: define what the radar should hunt for and what it should ignore.
+
+This is the persistent, editable layer that should evolve over time.
+It should capture:
+
+- priority biology patterns
+- preferred disease areas
+- promising modalities
+- exclusions / deprioritized patterns
+- feed/journal preferences
+- durable lessons extracted from repeated human comments
+
+See `../templates/topic_lens.yaml` and `topic-lens.md`.
 
 ### 1. Source adapters
 Purpose: fetch raw paper candidates from one upstream family.
@@ -54,11 +69,6 @@ Recommended order:
 2. canonical URL
 3. title fallback
 
-Rule of thumb:
-- DOI is strongest
-- URL normalization matters because feeds often add tracking params
-- title-only dedupe should be a fallback, not the primary key
-
 ### 4. Prefilter
 Purpose: cheap, high-recall filtering before expensive agent judgment.
 
@@ -71,7 +81,7 @@ This layer can be:
 The key is that it should be:
 - cheap
 - recall-oriented
-- replaceable
+- configurable by the topic lens
 
 ### 5. Triage agent
 Purpose: convert shortlisted candidates into structured decisions.
@@ -117,17 +127,9 @@ This can come from:
 - issue tracker comments
 - another custom store
 
-### 8. Verification loop
-Purpose: separate raw ingestion from trusted rows.
+The important move is to translate repeated feedback into durable topic-lens changes.
 
-Portable verification fields:
-- `Verified`
-- `Verified On`
-- `Verification Notes`
-
-This matters because a row being present is not the same thing as a row being trusted.
-
-### 9. Runner / scheduler
+### 8. Runner / scheduler
 Purpose: call the modules on some cadence.
 
 Important principle:
@@ -146,6 +148,7 @@ Possible runners:
 
 | Concern | Module |
 |---|---|
+| changing what topics matter this month | topic lens |
 | scraping feed XML | source adapter |
 | converting RSS/OpenAlex/preprint records into one schema | normalizer |
 | DOI-first duplicate removal | dedupe |
@@ -153,16 +156,16 @@ Possible runners:
 | novelty / therapeutic-angle judgment | triage agent |
 | writing rows to Notion | sink |
 | reading human comments back in | feedback loop |
-| marking trusted rows | verification loop |
 | daily execution timing | runner |
 
-## What workshop users should customize first
+## What users should customize first
 
-1. source mix
-2. feed list / journal list
-3. triage lens
-4. sink choice
-5. runner choice
+1. topic lens
+2. source mix
+3. feed list / journal list
+4. triage lens
+5. sink choice
+6. runner choice
 
 ## Anti-patterns
 
@@ -171,10 +174,13 @@ Possible runners:
 - docs centered on one author's chosen runner
 - no contract between stages
 - sink assumptions baked into triage logic
+- leaving preferences trapped in comments instead of promoting them into a reusable lens
 
 ### Good
+- topic lens written down in one editable file
 - each stage described independently
 - normalized candidate contract documented
 - scored output contract documented
 - runner examples separated from core workflow docs
 - optional integrations clearly labeled optional
+

@@ -1,7 +1,7 @@
 ---
 name: literature-radar
-description: "Use when running or adapting a modular literature-radar workflow: fresh-paper discovery from preprints, indexed sources, and major-journal RSS feeds; therapeutic-angle triage; optional sinks; and feedback-aware calibration."
-version: 1.2.0
+description: "Use when running or adapting a modular literature-radar workflow: fresh-paper mining from preprints, indexed sources, and major-journal RSS feeds; topic-lens-driven triage; optional sinks; and feedback-aware calibration."
+version: 1.3.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -10,7 +10,7 @@ prerequisites:
 metadata:
   hermes:
     tags: [research, literature, biorxiv, openalex, notion, drug-discovery, triage]
-    related_skills: [notion, literature-radar-triage, literature-radar-notion-sync, literature-radar-recovery, literature-radar-repo-packaging, literature-radar-verification]
+    related_skills: [notion, literature-radar-triage, literature-radar-notion-sync]
 ---
 
 # Literature Radar
@@ -21,32 +21,56 @@ Literature Radar is a high-signal paper scouting workflow for a selective lens:
 
 **new biology with a plausible therapeutic angle and enough evidence to be actionable.**
 
-This skill is for running, maintaining, or porting that workflow. It encodes the judging rubric, output format, modular architecture, and integration expectations that matter in practice.
+This skill is for running or adapting that workflow as a modular system. It encodes the mining flow, the judging rubric, the topic-lens concept, and the feedback loop that turns human comments into better future runs.
 
 ## Design stance
 
 Treat the workflow as a set of **replaceable modules**, not one monolithic automation.
 
-The runner or scheduler is just one wrapper around the modules. A Claude Code scheduled routine may be a good example, but it should never be treated as the architecture itself.
+The runner or scheduler is just a wrapper. The important parts are:
+
+- topic lens
+- source adapters
+- normalization + dedupe
+- prefilter
+- Stage-2 triage
+- sink outputs
+- feedback-aware calibration
 
 ## When to Use
 
 Use this skill when you need to:
 
-- scan fresh bioRxiv / medRxiv / indexed journals / major-journal RSS feeds for rare high-value therapeutic biology
+- scan fresh bioRxiv / medRxiv / indexed journals / major-journal RSS feeds for high-value therapeutic biology
+- keep an explicit topic lens for what the radar should prioritize or ignore
 - triage candidate papers into Tier 1 / Tier 2 / reject
 - push retained papers into a sink such as Notion, Markdown, CSV, or another store
-- calibrate triage using user feedback stored in a review system (`Verdict`, `My Comments`)
-- verify or correct rows after ingestion
-- recover from rerun/state issues without corrupting the daily shortlist
-- explain the workflow to workshop users as a modular pattern
+- calibrate triage using user feedback stored in a review system (`Verdict`, `My Comments`, `Follow-up`)
+- explain the workflow as a modular pattern rather than one scheduler-specific setup
 
 Do **not** use this skill for:
 
 - generic lit review or broad field mapping
 - crowded-target drug-news summaries
 - pure methods / benchmark / descriptive-omics browsing
-- low-verification "interesting paper" curation without a therapeutic angle
+- low-verification “interesting paper” curation without a therapeutic angle
+
+## Topic lens first
+
+Before worrying about runners or sinks, write down the lens.
+
+A useful lens should state:
+
+- what kinds of biology you want more of
+- what disease areas matter right now
+- what intervention handles count as actionable
+- what paper patterns should be deprioritized
+- what repeated comments from prior review should become durable rules
+
+This repo includes:
+
+- `templates/topic_lens.yaml`
+- `docs/topic-lens.md`
 
 ## Core filter
 
@@ -88,15 +112,16 @@ Reject papers that are primarily:
 
 ## Workflow architecture
 
-Think in modules.
+### 1. Topic lens
+Maintain an editable statement of priorities and exclusions.
 
-### 1. Source adapters
+### 2. Source adapters
 Typical inputs:
 - bioRxiv / medRxiv
 - OpenAlex or equivalent journal APIs
 - direct journal RSS feeds
 
-### 2. Normalize + dedupe
+### 3. Normalize + dedupe
 Every source should normalize into a shared candidate contract before downstream filtering.
 
 Minimum useful fields:
@@ -111,15 +136,16 @@ Minimum useful fields:
 
 Dedupe by DOI first, then URL/title.
 
-### 3. Prefilter
+### 4. Prefilter
 Use a cheap recall-oriented step before expensive agent judgment.
 
 Typical behavior:
 - score for novelty / druggability / therapeutic / in-vivo cues
 - keep recall high
 - avoid spending model calls on obvious rejects
+- let the topic lens influence what gets boosted or penalized
 
-### 4. Stage 2 — agent triage
+### 5. Stage 2 — agent triage
 Read normalized candidates and score each retained candidate with structured fields:
 
 - `tier`
@@ -145,7 +171,7 @@ Suggested modality values:
 - `other`
 - `unknown`
 
-### 5. Sink
+### 6. Sink
 The workflow may write to any useful destination:
 
 - Notion
@@ -158,28 +184,26 @@ Important rule:
 - sinks are optional and swappable
 - one sink failing should not erase all useful output
 
-### 6. Feedback + verification
-Recommended portable feedback fields:
+### 7. Feedback-aware calibration
+Read prior feedback when available.
 
+Minimal portable feedback fields:
 - `Verdict`
 - `My Comments`
 - `Follow-up`
 
-Recommended portable verification fields:
-
-- `Verified`
-- `Verified On`
-- `Verification Notes`
+Use repeated feedback to update the topic lens over time.
 
 ## Output expectations
 
 ### Portable contracts
-For a workshop-friendly implementation, keep the contracts in source control.
+Keep the contracts in source control.
 This repo includes:
 
 - `templates/candidate-schema.json`
 - `templates/scored-schema.json`
 - `templates/journal_feeds.json`
+- `templates/topic_lens.yaml`
 - `references/journal-rss.md`
 
 ### Fallback artifacts
@@ -198,12 +222,9 @@ Do not assume only `NOTION_API_KEY` exists. Robust detection should consider:
 - `NOTION_API_TOKEN`
 - `NOTION_KEY`
 - `NOTION_SECRET`
-- `BL_NOTION`
 - or any env var containing `NOTION` whose value looks like `ntn_...` or `secret_...`
 
 ### 2. API 2025-09-03 schema trap
-This is the most important implementation pitfall.
-
 Do **not** assume a database created with a full properties payload will retain that schema.
 Correct pattern:
 
@@ -217,19 +238,11 @@ Before daily scoring, if a feedback store is available and state cache includes 
 - read the cached ids/handles
 - query rows where `Verdict` is set or `My Comments` is non-empty
 - use those rows to refine the current day's triage
+- promote repeated patterns into `templates/topic_lens.yaml`
 
 Zero feedback rows is **not** an error.
 
-### 4. Post-ingestion verification
-If your workflow includes human or cron review, keep a second-pass verification loop using:
-
-- `Verified`
-- `Verified On`
-- `Verification Notes`
-
-That gives you a clean way to distinguish tentative ingestion from trusted rows.
-
-## State and recovery
+## State notes
 
 Typical state dir:
 
@@ -246,19 +259,8 @@ Typical files:
 - `digest.md`
 - `push_summary.txt`
 
-### Rerun pitfall
-Re-running Stage 1 against the same state on the same day can zero out the shortlist because `seen.json` already consumed those DOIs.
-
-Safe recovery pattern:
-
-1. copy or recreate a temporary state dir
-2. use an empty or isolated `seen.json`
-3. regenerate candidates there
-4. inspect and copy the recovered `candidates.json` / final `scored.json` back only when satisfied
-
-See `references/rerun-recovery.md`.
-
 ## Direct-journal RSS notes
+
 Major-journal RSS feeds are valuable because they can surface titles, DOIs, publication dates, and often abstract-like summaries even when the article itself is not fully open access.
 
 Best practice:
@@ -289,23 +291,24 @@ The runner should stay thin and mostly just trigger:
 4. triage
 5. sink outputs
 6. later feedback refresh
+7. topic-lens updates when feedback patterns repeat
 
 ## Common Pitfalls
 
-1. **Confusing novelty with usefulness.**  
+1. **Keeping the topic lens implicit.**  
+   If preferences only live in comments, the radar never really learns.
+2. **Confusing novelty with usefulness.**  
    A paper can be therapeutically relevant without being a Tier 1 opportunity.
-2. **Overvaluing crowded targets.**  
+3. **Overvaluing crowded targets.**  
    Strong chemistry on a known target is often Tier 2, not Tier 1.
-3. **Failing hard when one sink is down.**  
+4. **Failing hard when one sink is down.**  
    The workflow should still produce fallback artifacts.
-4. **Treating `OpenAlex` as the source label.**  
+5. **Treating `OpenAlex` as the source label.**  
    Prefer the publishing venue/journal name when present.
-5. **Corrupting state with same-day reruns.**  
-   Use a temp state dir when recovering or debugging.
 6. **Letting the runner absorb workflow logic.**  
    Keep the scientific logic in the modules, not the scheduler wrapper.
-7. **Ignoring user feedback and verification state.**  
-   Verdict/comments/verification are the calibration loop; use them.
+7. **Ignoring user feedback.**  
+   Verdict/comments/follow-up are the calibration loop; use them.
 
 ## Verification Checklist
 
@@ -316,6 +319,6 @@ The runner should stay thin and mostly just trigger:
 - [ ] Tier 2 includes real translational/druggable value without overstating novelty
 - [ ] Scored output includes the expected structured fields
 - [ ] Feedback rows were queried when available, or skipped gracefully when unavailable
-- [ ] Verification columns are present if the user wants a trusted-row workflow
+- [ ] Topic-lens updates capture repeated feedback patterns rather than one-off reactions
 - [ ] Fallback artifacts were produced even if the preferred sink failed
-- [ ] Reruns avoided mutating production `seen.json` during debugging
+

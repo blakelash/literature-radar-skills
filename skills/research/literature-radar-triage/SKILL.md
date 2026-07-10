@@ -1,14 +1,14 @@
 ---
 name: literature-radar-triage
 description: "Use when scoring Literature Radar candidates for novelty, tractability, therapeutic relevance, and causal evidence."
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
     tags: [research, literature, triage, drug-discovery, scoring]
-    related_skills: [literature-radar, literature-radar-notion-sync, literature-radar-verification]
+    related_skills: [literature-radar, literature-radar-notion-sync]
 ---
 
 # Literature Radar Triage
@@ -21,7 +21,7 @@ The bar is not merely "good paper." The bar is:
 
 **new or underexploited biology with a plausible therapeutic angle.**
 
-That means the skill should push hard against crowded targets, descriptive correlation, and methods-heavy papers even when they are technically strong.
+The exact emphasis should be steered by the current topic lens and by repeated feedback from prior reviewed rows.
 
 ## When to Use
 
@@ -31,13 +31,26 @@ Use this skill when you need to:
 - explain why a paper is or is not a strong radar hit
 - produce structured fields for `scored.json`
 - calibrate scoring language so the output is consistent day to day
+- apply the current topic lens during ranking
 
 Do **not** use this skill for:
 
 - broad domain reviews
 - bibliographic cleanup only
 - Notion schema work
-- verification of already-entered table rows
+
+## Topic-lens input
+
+Before scoring, review the current topic lens.
+
+At minimum, know:
+
+- what disease areas or biology patterns are currently prioritized
+- what intervention handles count as especially attractive
+- what topics or evidence patterns are being deprioritized
+- what recent comment patterns should change the bar
+
+If the lens is unclear, scoring will drift.
 
 ## Four-question filter
 
@@ -139,21 +152,34 @@ Good `why` language does two things:
 1. names the strongest reason the paper survived
 2. names the exact reason it failed to rank higher
 
+## Preference-learning posture
+
+When you notice repeated comments like:
+
+- "too crowded"
+- "interesting extracellular biology"
+- "no intervention handle"
+- "follow this disease area more"
+
+translate those patterns into future topic-lens edits rather than treating them as one-off commentary.
+
 ## Common Pitfalls
 
-1. **Calling crowded-target chemistry Tier 1.**  
+1. **Scoring without checking the topic lens first.**  
+   The same paper can rank differently under a different lens.
+2. **Calling crowded-target chemistry Tier 1.**  
    Great medicinal chemistry is often Tier 2.
-2. **Letting journal prestige substitute for novelty.**  
+3. **Letting journal prestige substitute for novelty.**  
    Nature/Science/Cell can still be rejects.
-3. **Overreading descriptive human data.**  
+4. **Overreading descriptive human data.**  
    If the perturbation story is absent, be skeptical.
-4. **Confusing translational usefulness with differentiated biology.**  
-   These are not the same thing.
 
 ## Verification Checklist
 
+- [ ] The current topic lens was reviewed before scoring
 - [ ] Every retained paper passed the four-question filter
 - [ ] Tier 1 was used sparingly and only for truly strong opportunities
 - [ ] Tier 2 papers have a concrete intervention handle
 - [ ] Rejected papers were not kept just because they were high-profile
 - [ ] `why` states both the strongest positive and the limiting caveat
+

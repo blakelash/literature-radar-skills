@@ -3,7 +3,7 @@
 ## Goal
 
 Use this document as the portable Notion setup guide for your own Literature Radar workspace.
-It intentionally avoids hard-coding one person's workspace IDs or database URLs.
+It intentionally avoids hard-coding workspace IDs or database URLs.
 
 ## Recommended database columns
 
@@ -28,19 +28,22 @@ It intentionally avoids hard-coding one person's workspace IDs or database URLs.
 - `My Comments` — rich text
 - `Follow-up` — checkbox
 
-### Verification fields
+These three fields are the core preference-memory loop. They let you capture:
 
-These are worth carrying over from stricter diary/verification workflows:
+- what the user liked
+- what the user rejected
+- what deserves deeper follow-up
 
-- `Verified` — checkbox
-- `Verified On` — date
-- `Verification Notes` — rich text
+## How feedback becomes memory
 
-## Why keep the verification fields?
+Do not leave good feedback trapped inside old rows.
 
-They let you separate **ingestion** from **trust**.
-A row can exist in the database before it has been checked carefully against the paper.
-That is useful if you want a second pass to confirm DOI/title/journal/date accuracy or catch summary overreach.
+At regular intervals, review the comments and promote repeated patterns into `templates/topic_lens.yaml`, for example:
+
+- repeated `too crowded` comments -> add the target class to the deprioritized list
+- repeated `interesting extracellular biology` comments -> strengthen extracellular signaling in the include list
+- repeated `not enough causal evidence` comments -> raise the evidence threshold in the lens
+- repeated `follow up on fibrosis / immune tolerance / tissue repair` comments -> add or raise those topic areas
 
 ## Important API notes
 
@@ -71,3 +74,4 @@ echo ${NOTION_API_KEY:+present}
 ## Safety rule
 
 Do **not** commit the real Notion token, live workspace IDs, or user-specific database URLs into this repository.
+

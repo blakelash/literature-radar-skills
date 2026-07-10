@@ -1,69 +1,56 @@
 # Literature Radar Skills
 
-Portable workshop repo for building a **personal literature-radar agent**.
+Portable repo for building a **modular literature-radar workflow**.
 
-The point of this repo is **not** "here is my one blessed automation." The point is:
+The goal is not to ship one person's fixed automation. The goal is to package the minimal reusable pieces needed to:
 
-> here is a modular pattern for building *your own* paper-radar agent.
-
-A Claude Code scheduled routine may be one runner. Hermes cron may be another. A local Python script, GitHub Action, or some other agent loop may be another. The repo should teach the architecture, interfaces, and judgment rubric so people can swap the runner without rewriting the whole system.
+1. **mine for papers**
+2. **judge / rank them**
+3. **populate Notion**
+4. **learn preferences over time from `Verdict`, `My Comments`, and `Follow-up`**
 
 ## Core idea
 
-A good literature-radar agent is made of separable modules:
+A good literature-radar system is a small graph of replaceable parts:
 
 | Layer | Job | Replaceable? |
 |---|---|---|
-| Source adapters | Fetch from preprints, indexed APIs, or RSS | Yes |
-| Normalizer | Convert all raw items into one shared candidate shape | Yes |
-| Prefilter | Cheap lexical / rule-based recall filter | Yes |
-| Triage agent | Judge novelty, tractability, therapeutic angle, and evidence | Yes |
-| Sink | Write to Notion, CSV, Markdown, database, etc. | Yes |
-| Feedback loop | Read verdict/comments and calibrate later runs | Yes |
-| Verification loop | Separate ingestion from trusted rows | Yes |
-| Runner / scheduler | Decide when and where the workflow runs | Yes |
+| Topic lens | define what you care about and what to ignore | Yes |
+| Source adapters | fetch from preprints, APIs, or RSS | Yes |
+| Normalizer | convert raw items into one candidate shape | Yes |
+| Prefilter | cheap recall-oriented filtering | Yes |
+| Triage agent | judge novelty, tractability, therapeutic angle, evidence | Yes |
+| Sink | write to Notion, Markdown, CSV, DB, etc. | Yes |
+| Feedback loop | read verdict/comments and refine future runs | Yes |
+| Runner / scheduler | decide when the workflow runs | Yes |
 
-The **runner is intentionally the least important part** of the workshop artifact. It is just the thing that calls the modules.
+The runner is intentionally not the product. It is just the wrapper around the module graph.
 
 ## What is in this repo
 
 | Path | Purpose |
 |---|---|
-| `skills/research/literature-radar/` | umbrella/orchestration skill |
-| `skills/research/literature-radar-triage/` | Stage 2 scoring and therapeutic-angle judgment |
-| `skills/research/literature-radar-notion-sync/` | optional Notion sink + feedback loop |
-| `skills/research/literature-radar-recovery/` | rerun/state recovery workflow |
-| `skills/research/literature-radar-repo-packaging/` | rules for keeping the repo portable |
-| `skills/research/literature-radar-verification/` | second-pass verification workflow |
-| `skills/research/literature-radar/references/` | supporting references |
-| `docs/modular-architecture.md` | stage-by-stage contracts and extension points |
-| `docs/runner-examples.md` | examples of swappable runner/scheduler choices |
-| `docs/notion-context.md` | generic Notion setup + schema guidance |
+| `skills/research/literature-radar/` | umbrella skill for mining + orchestration + topic-lens usage |
+| `skills/research/literature-radar-triage/` | Stage-2 scoring and ranking |
+| `skills/research/literature-radar-notion-sync/` | Notion sink + feedback/preferences loop |
+| `docs/modular-architecture.md` | module contracts and extension points |
+| `docs/notion-context.md` | generic Notion setup and minimal schema |
 | `docs/journal-rss.md` | how to use journal RSS as a Stage-1 source |
+| `docs/topic-lens.md` | how to define and evolve the topics/preferences over time |
+| `docs/runner-examples.md` | optional runner/scheduler examples |
 | `templates/candidate-schema.json` | starter normalized candidate contract |
 | `templates/scored-schema.json` | starter Stage-2 output contract |
-| `templates/journal_feeds.json` | editable starter pack of major-journal RSS feeds |
-| `templates/verification-notes-template.md` | verification-note template |
+| `templates/journal_feeds.json` | editable starter pack of RSS feeds |
+| `templates/topic_lens.yaml` | editable topic and preference configuration |
+| `templates/verification-notes-template.md` | optional QA template if you later add a second-pass review |
 | `scripts/fetch_journal_rss.py` | stdlib-only RSS fetcher with best-effort metadata enrichment |
-| `scripts/install_local.sh` | installs the skill suite into `~/.hermes/skills/research/` |
-| `examples/runners/` | example runner patterns, not required infrastructure |
+| `scripts/install_local.sh` | installs the packaged skills into `~/.hermes/skills/research/` |
+| `examples/runners/` | runner examples, not required infrastructure |
 
-## Design goal
-
-This repo is intentionally **self-contained, portable, and modular**.
-It should help someone answer:
-
-1. what modules exist?
-2. what data contract passes between them?
-3. what can I replace with my own implementation?
-4. what is optional versus essential?
-
-If a new user feels forced into one scheduler, one storage backend, or one author's private workflow, the repo is not modular enough.
-
-## Recommended contracts
+## Minimal contracts
 
 ### Stage-1 normalized candidate
-Every upstream source should normalize into roughly this shape before filtering or LLM scoring:
+Every upstream source should normalize into roughly this shape:
 
 - `title`
 - `abstract`
@@ -90,17 +77,31 @@ Each retained paper should carry:
 
 See `templates/scored-schema.json`.
 
-## Recommended review schema
-
-If you want a useful human review loop, keep three layers of columns:
+## Minimal Notion review schema
 
 | Purpose | Recommended columns |
 |---|---|
 | Ingestion | `Title`, `DOI`, `URL`, `Source`, `Journal`, `Published`, `Tier`, `Score`, `Target`, `Indication`, `Modality`, `Why` |
 | User feedback | `Verdict`, `My Comments`, `Follow-up` |
-| Verification | `Verified`, `Verified On`, `Verification Notes` |
 
-Those verification fields are generic and worth keeping in almost any radar.
+If you want a stricter second-pass QA layer later, you can add verification fields, but they are not required for the core repo.
+
+## Topic lens philosophy
+
+The topic lens should be editable over time.
+
+Start with a simple file that states:
+
+- what kinds of biology you want more of
+- what disease areas or mechanisms matter most
+- what journals or feeds you care about
+- what to deprioritize or exclude
+- what repeated user comments should turn into durable rules
+
+See:
+
+- `docs/topic-lens.md`
+- `templates/topic_lens.yaml`
 
 ## Runner philosophy
 
@@ -109,18 +110,18 @@ This repo should work with many execution models:
 - Claude Code scheduled routine
 - Hermes cron job
 - local shell/Python cron
-- GitHub Actions or another CI runner
-- another coding/research agent entirely
+- GitHub Actions
+- another coding/research agent
 
-The runner should be treated as a **thin wrapper** around the module graph:
+The runner should stay thin:
 
 1. fetch sources
 2. normalize + dedupe
 3. prefilter
 4. triage
 5. write outputs
-6. ingest feedback on later runs
-7. verify selectively when needed
+6. read feedback on later runs
+7. update the topic lens when repeated comments justify a durable preference
 
 ## Install into Hermes locally
 
@@ -155,17 +156,18 @@ Notion is optional. If auth is unavailable, the workflow should still emit local
 
 Workshop users should feel free to swap:
 
+- topic lens
 - source mix
 - journal feed list
 - lexical prefilter rules
 - triage lens
 - output sink
-- review schema details
 - runner / scheduler
 
 ## Notes
 
 - This repo is meant to be adapted, not copied blindly.
-- The architecture matters more than any single implementation choice.
-- The runner is an example, not the product.
+- The architecture matters more than any single runner.
+- Feedback comments are not just annotations; they are the raw material for the next version of the topic lens.
 - GitHub push requires working auth (`gh auth login` or `GITHUB_TOKEN`).
+
