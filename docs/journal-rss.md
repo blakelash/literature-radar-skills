@@ -54,7 +54,7 @@ The default feed template includes a conservative biology/medicine set:
 - Cell Metabolism
 - NEJM
 
-This is only a starter pack. For a real radar, edit the template to fit your topic lens.
+This is only a starter pack. For a real radar, edit the `journal_rss` list in `templates/journal_feeds.json` to fit the journals you care about (see `docs/data-sources.md`).
 
 ## Important caveats
 
@@ -71,4 +71,5 @@ python3 scripts/fetch_journal_rss.py --days 14 --limit-per-feed 10 --preview 8
 ```
 
 The output file is ignored by git through `state/` in `.gitignore`.
+
 

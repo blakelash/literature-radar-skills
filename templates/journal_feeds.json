@@ -1,16 +1,44 @@
 {
-  "feeds": [
+  "journal_rss": [
     {"name": "Nature", "url": "http://feeds.nature.com/nature/rss/current"},
-    {"name": "Science", "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science"},
-    {"name": "Cell", "url": "https://www.cell.com/cell/current.rss"},
     {"name": "Nature Biotechnology", "url": "http://feeds.nature.com/nbt/rss/current"},
     {"name": "Nature Medicine", "url": "http://feeds.nature.com/nm/rss/current"},
     {"name": "Nature Immunology", "url": "http://feeds.nature.com/ni/rss/current"},
     {"name": "Nature Genetics", "url": "http://feeds.nature.com/ng/rss/current"},
+    {"name": "Nature Cell Biology", "url": "http://feeds.nature.com/ncb/rss/current"},
+    {"name": "Nature Chemical Biology", "url": "http://feeds.nature.com/nchembio/rss/current"},
+    {"name": "Nature Communications", "url": "http://feeds.nature.com/ncomms/rss/current"},
+    {"name": "Science", "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science"},
+    {"name": "Science Translational Medicine", "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=stm"},
+    {"name": "Cell", "url": "https://www.cell.com/cell/current.rss"},
     {"name": "Cancer Cell", "url": "https://www.cell.com/cancer-cell/current.rss"},
     {"name": "Immunity", "url": "https://www.cell.com/immunity/current.rss"},
     {"name": "Cell Stem Cell", "url": "https://www.cell.com/cell-stem-cell/current.rss"},
     {"name": "Cell Metabolism", "url": "https://www.cell.com/cell-metabolism/current.rss"},
     {"name": "NEJM", "url": "https://www.nejm.org/action/showFeed?type=etoc&feed=rss&jc=nejm"}
+  ],
+  "preprint_api": [
+    {
+      "name": "bioRxiv",
+      "type": "biorxiv_details_api",
+      "endpoint": "https://api.biorxiv.org/details/biorxiv/{start_date}/{end_date}/{cursor}",
+      "notes": "Date-range browse only (no keyword search). Filter client-side. Use version == '1' to keep genuinely new papers and skip revisions. Keep windows <= 3 days."
+    },
+    {
+      "name": "medRxiv",
+      "type": "biorxiv_details_api",
+      "endpoint": "https://api.biorxiv.org/details/medrxiv/{start_date}/{end_date}/{cursor}",
+      "notes": "Same API shape as bioRxiv. Dates are YYYY-MM-DD."
+    }
+  ],
+  "indexed_api": [
+    {
+      "name": "OpenAlex",
+      "type": "openalex_works",
+      "endpoint": "https://api.openalex.org/works",
+      "example_query": "https://api.openalex.org/works?filter=from_publication_date:2026-01-01,primary_location.source.id:SOURCE_ID&per-page=100",
+      "notes": "Filter by source id (journal) + publication date. Abstracts arrive as an inverted index and must be reconstructed. Add a 'mailto' param for the polite pool. No API key required."
+    }
   ]
 }
+

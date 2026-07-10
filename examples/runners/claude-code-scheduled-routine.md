@@ -27,7 +27,7 @@ A Claude Code routine should mainly orchestrate:
 2. normalize + dedupe
 3. prefilter
 4. triage
-5. sink outputs
-6. later feedback refresh
+5. sink outputs (Notion + digest)
 
 If the runner starts absorbing workflow logic, the design is becoming less modular.
+

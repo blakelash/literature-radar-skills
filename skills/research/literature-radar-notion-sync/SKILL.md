@@ -1,7 +1,7 @@
 ---
 name: literature-radar-notion-sync
-description: "Use when syncing Literature Radar outputs to Notion, reading prior Verdict/My Comments feedback, and turning repeated comments into durable preference updates."
-version: 1.2.0
+description: "Use when writing Literature Radar Tier 1 / Tier 2 papers to a Notion database: schema, property types, value formats, and the 2025-09-03 data-source create/write sequence."
+version: 2.0.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -9,7 +9,7 @@ prerequisites:
   env_vars: [NOTION_API_KEY]
 metadata:
   hermes:
-    tags: [research, notion, sync, feedback, databases]
+    tags: [research, notion, sync, databases]
     related_skills: [literature-radar, notion, literature-radar-triage]
 ---
 
@@ -17,156 +17,92 @@ metadata:
 
 ## Overview
 
-This skill handles the Notion side of Literature Radar: locating the right workspace objects, querying feedback rows, pushing new paper rows, and failing gracefully when Notion auth is unavailable.
+This skill writes retained papers to a Notion database — one row per Tier 1 / Tier 2 paper. It is a **write-only sink**: it publishes the digest, it does not read anything back.
 
-The workflow should remain portable. Do not hard-code one user's page IDs, table names, or database URLs into the shared skill.
+Full field-by-field detail, the create sequence, and value formats live in `docs/notion-spec.md`. This skill is the operational summary.
 
 ## When to Use
 
 Use this skill when you need to:
 
-- read Notion feedback before scoring
-- query the Literature Radar data source
-- push new scored rows into Notion
-- preserve user-authored `Verdict`, `My Comments`, and `Follow-up`
-- turn repeated comments into durable preference updates outside Notion
-- debug API-version and schema issues
+- create the Literature Radar database with the correct schema
+- write scored papers into Notion as rows
+- get property types and value formats right
+- handle the 2025-09-03 data-source schema rules
 
 Do **not** use this skill for:
 
-- paper-quality triage itself
-- repo packaging
+- paper triage / scoring (see `literature-radar-triage`)
+- reading feedback or adapting to preferences (out of scope for this demo)
 
-## Recommended schema
+## Column schema
 
-### Core ingestion fields
+| Column | Type | From |
+|---|---|---|
+| `Title` | title | `title` |
+| `DOI` | rich_text | `doi` |
+| `URL` | url | `url` |
+| `Source` | select | `source` (journal/venue) |
+| `Journal` | rich_text | `journal` |
+| `Published` | date | `published` |
+| `Tier` | select (`Tier 1`, `Tier 2`) | `tier` |
+| `Score` | number | `llm_score` |
+| `Target` | rich_text | `target` |
+| `Indication` | rich_text | `indication` |
+| `Modality` | select (fixed options) | `modality` |
+| `Archetype` | rich_text | `archetype` |
+| `Why` | rich_text | `why` |
+| `Follow-up` | checkbox | `follow_up` |
 
-- `Title`
-- `DOI`
-- `URL`
-- `Source`
-- `Journal`
-- `Published`
-- `Tier`
-- `Score`
-- `Target`
-- `Indication`
-- `Modality`
-- `Why`
+`Modality` options: `secreted/hormone`, `GPCR/receptor`, `small molecule`, `degrader`, `antibody/biologic`, `gene/RNA`, `peptide`, `other`, `unknown`.
 
-### Feedback fields
+## Critical: schema lives on the data source (API 2025-09-03)
 
-- `Verdict` — select (`Yes`, `Maybe`, `No`)
-- `My Comments` — rich text
-- `Follow-up` — checkbox
+POSTing `/databases` with a full `properties` block can be silently ignored. Do this instead:
 
-## Token detection
+1. Create the database shell with only the `Title` property.
+2. **PATCH the full schema onto the data source** (`data_sources[0].id`).
+3. Create rows with `parent: { "type": "data_source_id", "data_source_id": "<id>" }`.
 
-Do not hard-code only `NOTION_API_KEY`.
+Keep the ids straight: `database_id` for the shareable URL, `data_source_id` for page-create calls.
 
-Look for, in order:
+See `docs/notion-spec.md` for exact request bodies.
 
-- `NOTION_API_KEY`
-- `NOTION_TOKEN`
-- `NOTION_API_TOKEN`
-- `NOTION_KEY`
-- `NOTION_SECRET`
-- any env var containing `NOTION` whose value looks like `ntn_...` or `secret_...`
+## Value formats (common mistakes)
 
-If no usable token is found:
+- rich_text / title → `[{ "text": { "content": "..." } }]`, never a bare string
+- select → `{ "name": "..." }`; the option must already exist in the schema
+- number → bare number; date → `{ "start": "YYYY-MM-DD" }` (omit if unknown)
+- checkbox → bare `true`/`false`; url → bare string
+- you **cannot recolor an existing select option** via API — colors stick only at creation
 
-- skip feedback-query steps
-- still produce `digest.md` and `push_summary.txt`
-- report Notion unavailability succinctly rather than treating the whole run as failed
+## Source labeling
 
-## Feedback query
+`Source` is the **publishing venue** (journal name), or the preprint server for preprints. Never write the literal `OpenAlex`.
 
-If `notion_db.json` exists and contains the linkage ids:
+## Auth & sandbox
 
-1. read `data_source_id`
-2. query for rows where `Verdict` is set or `My Comments` is non-empty
-3. use those rows as calibration input for future triage
+- `Authorization: Bearer $NOTION_API_KEY` + `Notion-Version: 2025-09-03`
+- The parent page must be shared with the integration or calls 404.
+- Modal backend: pass the key through with `terminal.env_passthrough: [NOTION_API_KEY]`.
 
-Zero matching rows is a valid result.
+## Fallback
 
-See `references/notion-feedback-query.md` in the main Literature Radar skill for the JSON pattern.
-
-## Preference-memory loop
-
-Notion comments are not just archival notes.
-Treat them as raw material for the next version of the topic lens.
-
-Good workflow:
-
-1. query rows with `Verdict`, `My Comments`, or `Follow-up`
-2. summarize repeated likes / dislikes / follow-up requests
-3. update the persistent topic-lens file (`templates/topic_lens.yaml` or your working copy)
-4. use the updated lens on later runs
-
-Examples:
-
-- repeated `too crowded` comments -> add that class to deprioritized patterns
-- repeated `interesting extracellular biology` comments -> strengthen extracellular signaling in the include list
-- repeated `follow up on fibrosis` comments -> raise that area in the priority list
-
-## Schema rule: data source first
-
-For Notion API `2025-09-03`, do not assume schema passed at database creation is sufficient.
-
-Correct pattern:
-
-1. create shell database / data source with title field
-2. patch the full properties schema onto the **data source**
-3. create/query rows using the appropriate `data_source_id` flow
-
-If you skip step 2, you can silently end up with only the default title field.
-
-## Write-back rules
-
-- never overwrite `Verdict`
-- never overwrite `My Comments`
-- preserve `Follow-up` as a user signal
-- use the journal / publishing venue for the source label when present
-- do not write the literal API source name like `OpenAlex` when a journal is available
-
-## Sandbox note
-
-When Hermes uses the Modal terminal backend, the token has to be passed through from the host configuration.
-Durable pattern:
-
-```yaml
-terminal:
-  env_passthrough: [NOTION_API_KEY]
-```
-
-And on the host:
-
-```bash
-NOTION_API_KEY=...
-```
+If Notion auth is unavailable, still write `digest.md` locally so the run produces a useful artifact. Notion is preferred, not required.
 
 ## Common Pitfalls
 
-1. **Failing the whole workflow because feedback query returned zero rows.**  
-   Zero rows is normal when the user has not curated anything yet.
-2. **Confusing `database_id` with `data_source_id`.**  
-   Keep straight which one is used for URLs vs API calls.
-3. **Trying to recolor old select options by API.**  
-   Existing option colors are sticky and often need UI changes.
-4. **Writing the API source instead of the publishing venue.**  
-   Use journal name when available.
-5. **Treating missing Notion auth as a fatal error.**  
-   It is a degraded mode, not a reason to skip digest generation.
-6. **Leaving useful preference patterns trapped in old comments.**  
-   Promote repeated themes into the topic lens.
+1. **Passing the schema at database creation instead of PATCHing the data source.** Silent — you end up with only a `Title` column.
+2. **Confusing `database_id` with `data_source_id`.** URL vs API-call target.
+3. **Sending bare strings for rich_text/select.** Wrap them in the required object shapes.
+4. **Writing the API source name (`OpenAlex`) as `Source`.** Use the journal.
+5. **Treating missing auth as fatal.** Fall back to the local digest.
 
 ## Verification Checklist
 
-- [ ] Token detection covers multiple Notion env names
-- [ ] Feedback rows were queried when auth and ids were available
-- [ ] Zero feedback rows were handled as non-fatal
-- [ ] Schema logic targeted the data source, not only database creation
-- [ ] Push logic preserved user feedback fields
-- [ ] Repeated feedback themes were promoted into the topic lens
-- [ ] Fallback digest artifacts were still produced when Notion was unavailable
+- [ ] Database created with title-only, schema PATCHed onto the data source
+- [ ] Rows created with the `data_source_id` parent form
+- [ ] `Tier` and `Modality` select options exist before rows are written
+- [ ] `Source` holds the journal/venue, not `OpenAlex`
+- [ ] Local `digest.md` still produced when Notion is unavailable
 

@@ -13,8 +13,7 @@ It should mostly do some version of:
 2. merge / normalize / dedupe
 3. run prefilter
 4. invoke triage agent
-5. write outputs
-6. optionally read feedback on later runs
+5. write outputs (Notion + digest)
 
 ## Example runner choices
 
@@ -42,8 +41,7 @@ merge_and_normalize()
 dedupe_candidates()
 prefilter_for_recall()
 agent_triage_shortlist()
-write_sink_outputs()
-refresh_feedback_context_for_next_run()
+write_sink_outputs()  # Notion + digest.md
 ```
 
 ## Example: Claude Code scheduled routine
@@ -80,3 +78,5 @@ The repo should keep runner-specific content in a clearly separate place such as
 - `docs/runner-examples.md`
 
 That keeps the architecture docs clean and prevents the scheduler example from becoming the implicit product.
+
+

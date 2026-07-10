@@ -195,8 +195,11 @@ def parse_feed(feed_name: str, feed_url: str, limit: int, enrich: bool) -> list[
 
 def load_feeds(path: Path) -> list[dict]:
     data = json.loads(path.read_text())
-    feeds = data['feeds'] if isinstance(data, dict) else data
-    assert isinstance(feeds, list), 'feeds config must be a list or {"feeds": [...]}'
+    if isinstance(data, dict):
+        feeds = data.get('journal_rss') or data.get('feeds') or []
+    else:
+        feeds = data
+    assert isinstance(feeds, list), 'feeds config must be a list or {"journal_rss": [...]}'
     return feeds
 
 
@@ -263,3 +266,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
