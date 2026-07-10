@@ -1,6 +1,6 @@
 # Notion Write Spec
 
-Exactly how Literature Radar writes retained papers to Notion: the column schema, property types, value formats, and the create/write API sequence. This is a **write-only** sink for the monitoring demo — one row per Tier 1 / Tier 2 paper. No feedback is read back.
+Exactly how Literature Radar manages its Notion side: it provisions its own page + database on the first run, queries existing rows to avoid duplicates, then writes one row per new Tier 1 / Tier 2 paper. The only thing it reads back is existing rows for **deduplication** — it does not read human feedback into ranking (that is Demo 5).
 
 ## 1. Database schema (columns)
 
@@ -27,7 +27,31 @@ One database, one data source, these columns:
 
 **`Modality` select options:** `secreted/hormone`, `GPCR/receptor`, `small molecule`, `degrader`, `antibody/biologic`, `gene/RNA`, `peptide`, `other`, `unknown`.
 
-> There is intentionally **no** `Verdict` / `My Comments` / `Verified` column. This demo is monitoring only — it writes a digest, it does not read human feedback back in.
+> There is intentionally **no** `Verdict` / `My Comments` / `Verified` column. This demo is monitoring only — it writes a digest and dedupes against its own prior rows, but it does not read human feedback back into ranking (that is Demo 5).
+
+## 1a. Self-provisioning and reuse
+
+The routine owns its Notion home so nothing has to be pre-built by hand.
+
+**First run:**
+1. Create a child **page** under the shared parent (e.g. `Literature Radar`) as the routine's home.
+2. Create the database inside that page (§2–3).
+3. Persist ids to `notion_state.json`: `{ "page_id": "...", "database_id": "...", "data_source_id": "..." }`.
+
+**Later runs:** read `notion_state.json` and reuse those ids — do **not** create a new page or database. If the state file is gone but a `Literature Radar` page/db already exists under the parent, discover it by title (`POST /v1/search`) and reuse it rather than duplicating.
+
+## 1b. Query existing rows to dedupe (before writing)
+
+Before creating any rows, list what's already recorded and skip duplicates.
+
+```
+POST https://api.notion.com/v1/data_sources/<DATA_SOURCE_ID>/query
+Notion-Version: 2025-09-03
+{ "page_size": 100 }
+# paginate with start_cursor while has_more is true
+```
+
+From the returned pages, collect existing `DOI` values (fall back to `URL`, then normalized `Title`). For each candidate, **skip it if its DOI/URL/title is already present**; only POST rows for new papers. Zero existing rows on the first run is normal. This makes re-runs idempotent — no duplicate rows.
 
 ## 2. API version & the schema-on-data-source rule (critical)
 
@@ -142,4 +166,6 @@ If Notion auth is unavailable, still write the local digest (`digest.md`) so the
 ## 7. Safety
 
 Never commit the real token, live workspace/page IDs, or private database URLs to this repo. The spec uses placeholders (`<PARENT_PAGE_ID>`, `<DATA_SOURCE_ID>`) on purpose.
+
+
 

@@ -74,7 +74,7 @@ Scored fields (`../literature-radar-triage/assets/scored-schema.json`):
 Order the digest by tier, then `llm_score` descending.
 
 ### 3. Write
-Push Tier 1 / Tier 2 rows to Notion per `../literature-radar-notion-sync/references/notion-spec.md`. Always also write a local `digest.md` so a run produces a useful artifact even if Notion auth is unavailable.
+Use the `literature-radar-notion-sync` skill. On the first run it creates its own Notion page + database and saves the ids; on later runs it reuses them. Before writing, it **queries existing rows and skips papers already recorded** (dedupe by DOI → URL → title), then adds one row per new Tier 1 / Tier 2 paper per `../literature-radar-notion-sync/references/notion-spec.md`. Always also write a local `digest.md` so a run produces a useful artifact even if Notion auth is unavailable.
 
 ## Notion output (summary)
 
@@ -109,5 +109,6 @@ Keep the scientific logic in the modules (mine / rank / write), not in the sched
 - [ ] Tier 1 used sparingly; every retained paper has structured fields
 - [ ] Digest ordered by tier, then `llm_score`
 - [ ] Notion rows written via the data_source_id path; `digest.md` produced as fallback
+
 
 
