@@ -27,6 +27,8 @@ The lens is the one thing you configure (`references/lens.md`). Default focus:
 
 Read the lens before ranking; a user lens can narrow it (the shipped example targets PTER / non-GLP1 obesity).
 
+If a live deployment has accumulated runtime calibration (explicit user feedback, standing preferences learned across runs), it lives in `references/interests-memory.md` — read it before triaging and update it after the run. This file is deployment-specific runtime state, not part of the portable skill definition; the shipped repo does not include one until a deployment creates it.
+
 ## When to Use
 
 Use this skill when you need to:
