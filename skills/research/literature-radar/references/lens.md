@@ -14,11 +14,21 @@ Demo 4 routine prompt and `../literature-radar-triage/references/ranking-rubric.
 New or underexploited biology with a plausible, undeveloped therapeutic angle, backed
 by causal evidence. Not "good paper," not journal prestige.
 
+**Current scope (as of 2026-07-14):** general therapeutic biology — the user is a
+scientist who wants to stay current across the field, not one narrow axis. Run the
+default rubric broadly. See `interests-memory.md` in this same directory for what has
+been learned about specific preferences so far, and narrow/adjust this lens as that
+memory grows from the user's comments on Notion.
+
 ## Prioritize
 
 <!-- What you want surfaced. Be specific: mechanisms, axes, modalities, disease areas. -->
 
-- (add your priorities here)
+- new or underexploited mechanisms, targets, or ligand-receptor axes with a credible
+  path to a drug (small molecule, biologic, degrader, gene/RNA, peptide)
+- known standing interest: the PTER / N-acetyltaurine / GFRAL non-GLP1 obesity axis
+  (see the worked example below) — surface anything advancing this specific axis as
+  an automatic Tier 1 candidate, but do not narrow the whole lens to obesity
 
 ## Deprioritize / exclude
 
@@ -33,7 +43,8 @@ by causal evidence. Not "good paper," not journal prestige.
 
 <!-- Specific signals that should always float to the top for you. -->
 
-- (add automatic-Tier-1 triggers here)
+- a credible step toward an oral PTER inhibitor, or other N-acetyltaurine/GFRAL-axis
+  drug progress
 
 ---
 
