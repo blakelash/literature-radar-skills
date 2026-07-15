@@ -12,13 +12,19 @@ Demo 4 routine prompt and `../literature-radar-triage/references/ranking-rubric.
 ## Focus statement
 
 New or underexploited biology with a plausible, undeveloped therapeutic angle, backed
-by causal evidence. Not "good paper," not journal prestige.
+by causal evidence, across **any indication** — broadened 2026-07-14 from the narrow
+PTER/non-GLP1-obesity example below, per the user's request. See
+`interests-memory.md` for the full history and rationale. Not "good paper," not
+journal prestige.
 
 ## Prioritize
 
 <!-- What you want surfaced. Be specific: mechanisms, axes, modalities, disease areas. -->
 
-- (add your priorities here)
+- any therapeutic-biology domain: novel target/axis + tractable modality + causal
+  in-vivo or intervention-grade evidence
+- standing interest carried over from the original lens (still automatic-Tier-1,
+  see below): the non-GLP1 obesity / energy-balance axis, especially PTER/GFRAL/GDF15
 
 ## Deprioritize / exclude
 
@@ -28,12 +34,15 @@ by causal evidence. Not "good paper," not journal prestige.
 - pure methods / benchmark papers
 - correlational / descriptive-omics with no intervention handle
 - crowded targets with no genuinely new angle
+- real-world / pharmacovigilance / retrospective studies of already-approved drugs
 
 ## Automatic Tier 1 (optional)
 
 <!-- Specific signals that should always float to the top for you. -->
 
-- (add automatic-Tier-1 triggers here)
+- a credible step toward an oral PTER inhibitor
+- GFRAL / GDF15 agonists, antagonists, or new upstream drivers of GDF15 production
+  (even outside strict obesity framing, e.g. cachexia)
 
 ---
 
