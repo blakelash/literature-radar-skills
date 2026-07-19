@@ -14,6 +14,13 @@ Demo 4 routine prompt and `../literature-radar-triage/references/ranking-rubric.
 New or underexploited biology with a plausible, undeveloped therapeutic angle, backed
 by causal evidence. Not "good paper," not journal prestige.
 
+**Current scope:** general therapeutic biology, unnarrowed — the user is a scientist
+who wants to stay current across the field, not one specific axis. See
+`interests-memory.md` in this same directory for the running, git-tracked log of what
+has actually been learned about specific preferences (verified against real Notion
+comments / real conversation turns only), and narrow this lens only when that memory
+records a real, quotable signal.
+
 ## Prioritize
 
 <!-- What you want surfaced. Be specific: mechanisms, axes, modalities, disease areas. -->
