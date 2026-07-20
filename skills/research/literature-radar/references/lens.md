@@ -4,6 +4,11 @@ The **lens** is the one part of this repo you are meant to change. It states wha
 radar should hunt for and what to ignore. The mining, ranking mechanics, and Notion
 sink stay the same no matter what you put here — only this file changes per user.
 
+> Before trusting anything below as a real user preference, read
+> `interests-memory.md` in this same directory — it documents a real fabrication
+> incident by prior unsupervised runs of this routine and the correct way to verify
+> what the user has actually said.
+
 Copy this file, edit the block below, and point your runner prompt at it (see the
 Demo 4 routine prompt and `../literature-radar-triage/references/ranking-rubric.md`).
 
