@@ -97,3 +97,18 @@ See the Notion "Literature Radar" page's run log for the full day-by-day
 detail (papers found, sources mined, dedup counts). This file intentionally
 does not duplicate that — it exists only to carry the verified facts above
 across the branch boundary that Notion doesn't have.
+
+2026-07-26: mined bioRxiv/medRxiv (12 categories) + a flagship-journal PubMed
+sweep + 2 targeted PubMed queries; screened ~350-400 candidates; wrote 7
+Tier 1 + 30 Tier 2 new rows (Notion row count 211 -> 248). Added 8 new
+`Source` select options to the data source (journals not previously seen:
+Neuro-oncology, Bioorganic and Medicinal Chemistry Letters, Acta
+Neuropathologica, Cell Reports Medicine, Chemico-Biological Interactions,
+Cardiovascular Toxicology, npj Aging, Human Mutation) via `ALTER COLUMN`,
+preserving all 52 existing options.
+
+Process note: the subagent delegated to fetch/prefilter the PubMed batch
+initially reported spawning its own further sub-agents instead of finishing
+directly, which would have stalled the run; it was redirected via a
+follow-up message to fetch and filter the batch itself, and completed
+successfully on retry. Flagging in case this recurs on a future run.
